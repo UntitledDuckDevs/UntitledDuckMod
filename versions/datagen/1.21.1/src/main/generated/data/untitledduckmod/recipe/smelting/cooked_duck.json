@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.55,
+  "ingredient": {
+    "item": "untitledduckmod:raw_duck"
+  },
+  "result": {
+    "id": "untitledduckmod:cooked_duck"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.untitledduckmod.mixin",
+  "plugin": "net.untitledduckmod.mixin.IncubationMixinPlugin",
+  "compatibilityLevel": "${java}",
+  "mixins": [
+    "IllagerIntimidationMixin",
+    "SpawnGroupMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

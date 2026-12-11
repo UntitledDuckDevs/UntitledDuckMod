@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.55,
+  "ingredient": {
+    "item": "untitledduckmod:raw_goose"
+  },
+  "result": {
+    "id": "untitledduckmod:cooked_goose"
+  }
+}

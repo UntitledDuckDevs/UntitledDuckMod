@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_duck": {
+      "conditions": {
+        "items": [
+          {
+            "items": "untitledduckmod:raw_duck"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "untitledduckmod:campfire/cooked_duck"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_duck"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "untitledduckmod:campfire/cooked_duck"
+    ]
+  }
+}

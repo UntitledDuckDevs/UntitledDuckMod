@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.55,
+  "ingredient": {
+    "item": "untitledduckmod:raw_goose"
+  },
+  "result": {
+    "id": "untitledduckmod:cooked_goose"
+  }
+}

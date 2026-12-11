@@ -1,0 +1,142 @@
+[mod]
+id = "untitledduckmod"
+name = "UntitledDuck"
+group = "net.untitledduckmod"
+version = "2.0.0"
+channel_tag = ""
+description = "Ducks and Geese for Fabric, Forge and NeoForge!"
+authors = ["Suel_ki", "Okabintaro", "ArtistMonster24"]
+contributors = ["Frank <github.com/quiqueck>", "Kevin Köllmann <github.com/koelle25>", "Chubz <github.com/Chubzik1>", "Utsuda Shinou <github.com/utsudashinou>"]
+inception_year = "2022"
+license.name = "MIT"
+license.url = "https://opensource.org/licenses/MIT"
+license.dist = "repo"
+environment = "client_and_server"
+sources_url = "https://github.com/UntitledDuckDevs/UntitledDuckMod"
+homepage_url = "https://github.com/UntitledDuckDevs/UntitledDuckMod"
+issues_url = "https://github.com/UntitledDuckDevs/UntitledDuckMod/issues"
+dev_jvm_args = [
+	"-XX:+IgnoreUnrecognizedVMOptions",
+	"-XX:+UseZGC",
+	"-XX:+HeapDumpOnOutOfMemoryError",
+	"-XX:HeapDumpPath=heapdump.hprof",
+	"-XX:+ShowCodeDetailsInExceptionMessages",
+	"-XX:+UseCompactObjectHeaders",
+	"-XX:+AlwaysPreTouch",
+	"-XX:+UseStringDeduplication",
+	"-Dfile.encoding=UTF-8"
+]
+dev_jvm_args_mixin_debug = [
+	"-Dmixin.env.remapRefMap=true",
+	"-Dmixin.debug.verbose=true",
+	"-Dmixin.debug.verify=true",
+	"-Dmixin.debug.countInjections=true",
+	"-Dmixin.debug=true",
+	"-Dmixin.debug.export=true"
+]
+
+[[mod.pom.developers]]
+id = "suel-ki"
+name = "Suel_ki"
+url = "https://github.com/Suel-ki"
+
+[fabric]
+deps.fabric-loader = "0.16.14"
+
+[fabric."1.20.1"]
+deps.minecraft = "1.20.1"
+deps.fabric-api = "0.92.9+1.20.1"
+deps.modmenu = "7.2.2"
+deps.geckolib = "4.8.4"
+deps.jade = "11.12.3"
+
+[forge]
+
+[forge."1.20.1"]
+deps.minecraft = "1.20.1"
+deps.forge = "47.4.10"
+deps.geckolib = "4.8.4"
+deps.jade = "11.12.3"
+
+[fabric."1.21.1"]
+deps.minecraft = "1.21.1"
+deps.fabric-api = "0.116.4+1.21.1"
+deps.modmenu = "11.0.3"
+deps.geckolib = "4.7.6"
+deps.jade = "15.10.4"
+
+[neoforge."1.21.1"]
+deps.minecraft = "1.21.1"
+deps.neoforge = "21.1.190"
+deps.geckolib = "4.7.6"
+deps.jade = "15.10.4"
+
+[fabric."1.21.11"]
+deps.minecraft = "1.21.11"
+deps.fabric-loader = "0.19.2"
+deps.fabric-api = "0.141.3+1.21.11"
+deps.modmenu = "17.0.0-beta.1"
+deps.geckolib = "5.4.5"
+deps.jade = "21.0.1"
+
+[neoforge."1.21.11"]
+deps.minecraft = "1.21.11"
+deps.neoforge = "21.11.48"
+deps.geckolib = "5.4.5"
+deps.jade = "21.0.1"
+
+[fabric."26.4"]
+deps.minecraft = "26.4"
+deps.fabric-api = "0.169.3+26.4"
+deps.fabric-loader = "0.20.1"
+deps.modmenu = "22.0.0-rc.1"
+deps.geckolib = "5.6-alpha-1"
+deps.jade = "26.4.2"
+
+[neoforge."26.4"]
+deps.minecraft = "26.4"
+deps.neoforge = "26.4.0.21-beta"
+deps.geckolib = "5.6-alpha-1"
+deps.jade = "26.4.2"
+
+[fabric."26.3"]
+deps.minecraft = "26.3"
+deps.fabric-api = "0.169.0+26.3"
+deps.fabric-loader = "0.19.5"
+deps.modmenu = "21.0.0-beta.1"
+deps.geckolib = "5.5.7"
+deps.jade = "26.3.1"
+
+[neoforge."26.3"]
+deps.minecraft = "26.3"
+deps.neoforge = "26.3.0.119"
+deps.geckolib = "5.5.7"
+deps.jade = "26.3.1"
+
+[fabric."26.2"]
+deps.minecraft = "26.2"
+deps.fabric-api = "0.161.1+26.2"
+deps.fabric-loader = "0.19.3"
+deps.modmenu = "20.0.2"
+deps.geckolib = "5.5.8"
+deps.jade = "26.2.3"
+
+[neoforge."26.2"]
+deps.minecraft = "26.2"
+deps.neoforge = "26.2.0.95"
+deps.geckolib = "5.5.8"
+deps.jade = "26.2.3"
+
+[fabric."26.1.2"]
+deps.minecraft = "26.1.2"
+deps.fabric-api = "0.155.4+26.1.2"
+deps.fabric-loader = "0.19.2"
+deps.modmenu = "18.0.0-alpha.8"
+deps.geckolib = "5.5.3"
+deps.jade = "26.0.5"
+
+[neoforge."26.1.2"]
+deps.minecraft = "26.1.2"
+deps.neoforge = "26.1.2.130"
+deps.geckolib = "5.5.3"
+deps.jade = "26.0.5"
