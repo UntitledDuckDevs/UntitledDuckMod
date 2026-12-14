@@ -45,6 +45,8 @@ public class LegacyItemTagsProvider extends FabricTagProvider.ItemTagProvider {
                 .addTag(ModTags.ItemTags.GOOSE_TAMING_FOOD);
         valueLookupBuilder(cTag("eggs"))
                 .add(ModItems.DUCK_EGG.get(), ModItems.GOOSE_EGG.get());
+        valueLookupBuilder(minecraftTag("eggs"))
+                .add(ModItems.DUCK_EGG.get(), ModItems.GOOSE_EGG.get());
         valueLookupBuilder(cTag("feathers"))
                 .add(ModItems.DUCK_FEATHER.get());
         valueLookupBuilder(cTag("foods"))

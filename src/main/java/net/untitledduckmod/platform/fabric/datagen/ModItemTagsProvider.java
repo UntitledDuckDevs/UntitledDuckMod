@@ -60,6 +60,9 @@ public class ModItemTagsProvider extends FabricTagsProvider.ItemTagsProvider {
         builder(cTag("eggs"))
                 .add(key(ModItems.DUCK_EGG.get()))
                 .add(key(ModItems.GOOSE_EGG.get()));
+        builder(minecraftTag("eggs"))
+                .add(key(ModItems.DUCK_EGG.get()))
+                .add(key(ModItems.GOOSE_EGG.get()));
         builder(cTag("feathers"))
                 .add(key(ModItems.DUCK_FEATHER.get()));
         builder(cTag("foods"))

@@ -33,6 +33,7 @@ public class Legacy1201ItemTagsProvider extends FabricTagProvider.ItemTagProvide
                 .addTag(net.untitledduckmod.common.init.ModTags.ItemTags.GOOSE_BREEDING_FOOD)
                 .addTag(net.untitledduckmod.common.init.ModTags.ItemTags.GOOSE_TAMING_FOOD);
         getOrCreateTagBuilder(cTag("eggs")).add(net.untitledduckmod.common.init.ModItems.DUCK_EGG.get(), net.untitledduckmod.common.init.ModItems.GOOSE_EGG.get());
+        getOrCreateTagBuilder(minecraftTag("eggs")).add(net.untitledduckmod.common.init.ModItems.DUCK_EGG.get(), net.untitledduckmod.common.init.ModItems.GOOSE_EGG.get());
         getOrCreateTagBuilder(cTag("feathers")).add(net.untitledduckmod.common.init.ModItems.DUCK_FEATHER.get());
         getOrCreateTagBuilder(cTag("foods")).add(net.untitledduckmod.common.init.ModItems.RAW_DUCK.get(), net.untitledduckmod.common.init.ModItems.RAW_GOOSE.get());
         getOrCreateTagBuilder(cTag("foods/raw_meat")).add(net.untitledduckmod.common.init.ModItems.RAW_DUCK.get(), net.untitledduckmod.common.init.ModItems.RAW_GOOSE.get());
