@@ -2,13 +2,13 @@
   "type": "minecraft:entity",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:random_chance",
-        "chance": 0.1
-      },
       "entries": [
         {
           "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.1
+          },
           "name": "untitledduckmod:goose_foot"
         }
       ],

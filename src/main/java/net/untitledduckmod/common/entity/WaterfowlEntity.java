@@ -14,6 +14,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 *///?}
 import com.mojang.logging.LogUtils;
 //? if >= 1.21.1 {
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 //?}
 import net.minecraft.network.chat.Component;
@@ -64,6 +65,7 @@ import net.untitledduckmod.common.platform.Services;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
+import java.util.List;
 import java.util.Objects;
 
 public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimatable, MouthHoldable {
@@ -118,6 +120,8 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     public float flapping = 1.0F;
     private float nextFlap = 1.0F;
     protected boolean panicked = false;
+    private int whistleRespondDelayTicks = 0;
+    private int whistleRecallTicks = 0;
     protected WaterfowlEntity(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
         eggLayTime = getRandomLayTime();
@@ -448,6 +452,13 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
 
             // Trigger panic animation when being attacked or being on fire
             this.handlePanicAnimation();
+
+            if (whistleRespondDelayTicks > 0 && --whistleRespondDelayTicks == 0) {
+                playWhistleResponseSound();
+            }
+            if (whistleRecallTicks > 0) {
+                whistleRecallTicks--;
+            }
         }
 
     }
@@ -555,7 +566,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
 
     @Override
     //? if >= 26.4 {
-    /*protected void jumpInLiquid(java.util.List<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> fluids) {
+    /*protected void jumpInLiquid(List<Holder<Fluid>> fluids) {
     *///?} else {
     protected void jumpInLiquid(TagKey<Fluid> fluid) {
     //?}
@@ -613,6 +624,40 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
 
     public boolean tamedFollowOwner() {
         return true;
+    }
+
+    public void scheduleWhistleResponse(int delayTicks) {
+        this.whistleRespondDelayTicks = Math.max(1, delayTicks);
+    }
+
+    protected void clearWhistleResponse() {
+        this.whistleRespondDelayTicks = 0;
+    }
+
+    protected void playWhistleResponseSound() {
+        this.playAmbientSound();
+    }
+
+    public void recallFromWhistle() {
+        if (this.isOrderedToSit()) {
+            this.setOrderedToSit(false);
+        }
+        LivingEntity owner = this.getOwner();
+        boolean farFromOwner = owner != null && this.distanceToSqr(owner) > 36.0D;
+        if (this.isInWater() || farFromOwner) {
+            this.whistleRecallTicks = 120;
+        }
+    }
+
+    public boolean isWhistleRecalling() {
+        return this.whistleRecallTicks > 0;
+    }
+
+    public void stopWhistleRecall() {
+        this.whistleRecallTicks = 0;
+    }
+
+    public void onWhistleRecallFinished() {
     }
 
 

@@ -6,6 +6,7 @@ package net.untitledduckmod.platform.neoforge;
 //? if >= 26.3 {
 import net.minecraft.util.valueproviders.UniformInt;
 //?}
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.biome.Biome;
@@ -47,27 +48,21 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     }
 
     public static void addBiomeSpawns(Holder<Biome> biome, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+        if (biome.is(ModTags.BiomeTags.DUCK_BIOMES)) {
+            addBiomeSpawn(builder, ModEntityTypes.getDuck(), Services.CONFIG.duckWeight(), Services.CONFIG.duckMinGroupSize(), Services.CONFIG.duckMaxGroupSize());
+        }
+        if (biome.is(ModTags.BiomeTags.GOOSE_BIOMES)) {
+            addBiomeSpawn(builder, ModEntityTypes.getGoose(), Services.CONFIG.gooseWeight(), Services.CONFIG.gooseMinGroupSize(), Services.CONFIG.gooseMaxGroupSize());
+        }
+    }
+
+    private static void addBiomeSpawn(ModifiableBiomeInfo.BiomeInfo.Builder builder, EntityType<?> entityType, int weight, int minGroupSize, int maxGroupSize) {
         //? if >= 26.3 {
-        if (biome.is(ModTags.BiomeTags.DUCK_BIOMES)) {
-            builder.getMobSpawnSettings().addSpawn(ModEntityTypes.getDuck(), Services.CONFIG.duckWeight(), UniformInt.of(Services.CONFIG.duckMinGroupSize(), Services.CONFIG.duckMaxGroupSize()));
-        }
-        if (biome.is(ModTags.BiomeTags.GOOSE_BIOMES)) {
-            builder.getMobSpawnSettings().addSpawn(ModEntityTypes.getGoose(), Services.CONFIG.gooseWeight(), UniformInt.of(Services.CONFIG.gooseMinGroupSize(), Services.CONFIG.gooseMaxGroupSize()));
-        }
+        builder.getMobSpawnSettings().addSpawn(entityType, weight, UniformInt.of(minGroupSize, maxGroupSize));
         //?} elif >= 1.21.11 {
-        if (biome.is(ModTags.BiomeTags.DUCK_BIOMES)) {
-            builder.getMobSpawnSettings().getSpawner(CustomSpawnGroup.WATERFOWL.spawnGroup).add(new MobSpawnSettings.SpawnerData(ModEntityTypes.getDuck(), Services.CONFIG.duckMinGroupSize(), Services.CONFIG.duckMaxGroupSize()), Services.CONFIG.duckWeight());
-        }
-        if (biome.is(ModTags.BiomeTags.GOOSE_BIOMES)) {
-            builder.getMobSpawnSettings().getSpawner(CustomSpawnGroup.WATERFOWL.spawnGroup).add(new MobSpawnSettings.SpawnerData(ModEntityTypes.getGoose(), Services.CONFIG.gooseMinGroupSize(), Services.CONFIG.gooseMaxGroupSize()), Services.CONFIG.gooseWeight());
-        }
+        builder.getMobSpawnSettings().getSpawner(CustomSpawnGroup.WATERFOWL.spawnGroup).add(new MobSpawnSettings.SpawnerData(entityType, minGroupSize, maxGroupSize), weight);
         //?} else {
-        if (biome.is(ModTags.BiomeTags.DUCK_BIOMES)) {
-            builder.getMobSpawnSettings().addSpawn(CustomSpawnGroup.WATERFOWL.spawnGroup, new MobSpawnSettings.SpawnerData(ModEntityTypes.getDuck(), Services.CONFIG.duckWeight(), Services.CONFIG.duckMinGroupSize(), Services.CONFIG.duckMaxGroupSize()));
-        }
-        if (biome.is(ModTags.BiomeTags.GOOSE_BIOMES)) {
-            builder.getMobSpawnSettings().addSpawn(CustomSpawnGroup.WATERFOWL.spawnGroup, new MobSpawnSettings.SpawnerData(ModEntityTypes.getGoose(), Services.CONFIG.gooseWeight(), Services.CONFIG.gooseMinGroupSize(), Services.CONFIG.gooseMaxGroupSize()));
-        }
+        builder.getMobSpawnSettings().addSpawn(CustomSpawnGroup.WATERFOWL.spawnGroup, new MobSpawnSettings.SpawnerData(entityType, weight, minGroupSize, maxGroupSize));
         //?}
     }
 
@@ -97,6 +92,8 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
             } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 event.accept(ModItems.DUCK_SACK.get());
                 event.accept(ModItems.EMPTY_DUCK_SACK.get());
+                event.accept(ModItems.DUCK_WHISTLE.get());
+                event.accept(ModItems.GOOSE_WHISTLE.get());
             }
         }
     }

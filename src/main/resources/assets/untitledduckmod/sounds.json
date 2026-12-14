@@ -155,5 +155,47 @@
       "untitledduckmod:duckling_ambient_2"
     ],
     "subtitle": "untitledduckmod.subtitle.duckling_hurt"
+  },
+  "duck_whistle": {
+    "category": "players",
+    "sounds": [
+      {
+        "name": "untitledduckmod:duck_ambient_1",
+        "pitch": 1.65,
+        "volume": 0.9
+      },
+      {
+        "name": "untitledduckmod:duck_ambient_2",
+        "pitch": 1.65,
+        "volume": 0.9
+      },
+      {
+        "name": "untitledduckmod:duck_ambient_3",
+        "pitch": 1.65,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "untitledduckmod.subtitle.duck_whistle"
+  },
+  "goose_whistle": {
+    "category": "players",
+    "sounds": [
+      {
+        "name": "untitledduckmod:goose_honk_1",
+        "pitch": 1.55,
+        "volume": 0.9
+      },
+      {
+        "name": "untitledduckmod:goose_honk_2",
+        "pitch": 1.55,
+        "volume": 0.9
+      },
+      {
+        "name": "untitledduckmod:goose_honk_3",
+        "pitch": 1.55,
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "untitledduckmod.subtitle.goose_whistle"
   }
 }

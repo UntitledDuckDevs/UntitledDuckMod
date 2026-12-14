@@ -102,6 +102,7 @@ import net.minecraft.world.phys.Vec3;
 import net.untitledduckmod.common.entity.ai.goal.common.EatGoal;
 import net.untitledduckmod.common.entity.ai.goal.common.WFollowOwnerGoal;
 import net.untitledduckmod.common.entity.ai.goal.common.SwimGoal;
+import net.untitledduckmod.common.entity.ai.goal.common.WhistleRecallGoal;
 import net.untitledduckmod.common.helper.ItemHelper;
 import net.untitledduckmod.common.init.*;
 import net.untitledduckmod.common.platform.Services;
@@ -128,6 +129,7 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private boolean isFromSack = false;
+    private int whistleDanceTicks = 0;
     private @Nullable BlockPos jukeboxPos;
     private VibrationSystem.Data vibrationListenerData;
     private final VibrationSystem.User vibrationUser;
@@ -296,10 +298,39 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
     }
 
     private boolean shouldStopDancing() {
+        if (this.panicked) {
+            return true;
+        }
+        if (this.whistleDanceTicks > 0) {
+            return false;
+        }
         return this.jukeboxPos == null
                 || !this.jukeboxPos.closerToCenterThan(this.position(), jukeboxRadius())
-                || !this.level().getBlockState(this.jukeboxPos).is(Blocks.JUKEBOX)
-                || this.panicked;
+                || !this.level().getBlockState(this.jukeboxPos).is(Blocks.JUKEBOX);
+    }
+
+    public void onWhistleCommand(Player owner, int responseDelayTicks) {
+        scheduleWhistleResponse(responseDelayTicks);
+        if (this.isTame() && this.isOwnedBy(owner)) {
+            recallFromWhistle();
+            if (isWhistleRecalling()) {
+                this.whistleDanceTicks = 0;
+                this.setDancing(false);
+            } else {
+                startWhistleDance(100);
+            }
+        }
+    }
+
+    @Override
+    public void onWhistleRecallFinished() {
+        if (!this.isInWater() && !this.panicked) {
+            startWhistleDance(100);
+        }
+    }
+
+    public void startWhistleDance(int ticks) {
+        this.whistleDanceTicks = ticks;
     }
 
     @Override
@@ -364,6 +395,8 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this));
         this.goalSelector.addGoal(3, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(4, new WhistleRecallGoal(this, 1.65D));
+        this.goalSelector.addGoal(5, new WhistleDanceGoal(this));
         //? if >= 1.21.1 {
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, getBreedingIngredient().or(getFoodIngredient()).or(getTamingIngredient()), false));
         //?} else {
@@ -392,7 +425,7 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
 
         if (!this.level().isClientSide()) {
             // Stop dancing under certain conditions
-            if (this.isDancing() && this.shouldStopDancing() && this.tickCount % 20 == 0) {
+            if (this.isDancing() && this.shouldStopDancing() && (this.tickCount % 20 == 0 || this.whistleDanceTicks == 0)) {
                 this.setDancing(false);
                 this.jukeboxPos = null;
             }
@@ -956,6 +989,45 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
                     duck.fishing();
                 }
                 duck.playSound(SoundEvents.GENERIC_SPLASH, 1.0f, 1.0f);
+            }
+        }
+    }
+
+    static class WhistleDanceGoal extends Goal {
+        private final DuckEntity duck;
+
+        public WhistleDanceGoal(DuckEntity duck) {
+            this.duck = duck;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return duck.whistleDanceTicks > 0 && !duck.isWhistleRecalling() && !duck.isInWater() && !duck.panicked && !duck.isOrderedToSit();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse();
+        }
+
+        @Override
+        public void start() {
+            duck.getNavigation().stop();
+            duck.setDancing(true);
+        }
+
+        @Override
+        public void tick() {
+            duck.whistleDanceTicks--;
+        }
+
+        @Override
+        public void stop() {
+            duck.whistleDanceTicks = 0;
+            if (duck.shouldStopDancing()) {
+                duck.setDancing(false);
+                duck.jukeboxPos = null;
             }
         }
     }

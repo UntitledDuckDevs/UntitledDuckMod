@@ -36,17 +36,13 @@ public class NeoBiomeModifier implements BiomeModifier {
     @Override
     //? if >= 26.3 {
     public void modify(RegistryAccess registryAccess, Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
-        if (phase == Phase.ADD) {
-            NeoForgeRegistryHelper.addBiomeSpawns(biome, builder);
-        }
-    }
     //?} else {
     public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+    //?}
         if (phase == Phase.ADD) {
             NeoForgeRegistryHelper.addBiomeSpawns(biome, builder);
         }
     }
-    //?}
 
     public MapCodec<? extends BiomeModifier> codec()
     {

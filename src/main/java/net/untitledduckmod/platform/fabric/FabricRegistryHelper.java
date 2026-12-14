@@ -11,10 +11,10 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 //? if >= 1.21.1 {
 import net.minecraft.world.entity.SpawnPlacementTypes;
-//?} else {
-/*import net.minecraft.world.entity.SpawnPlacements;
-*///?}
+//?}
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -27,20 +27,22 @@ import net.untitledduckmod.common.init.ModTags;
 import net.untitledduckmod.common.platform.Services;
 import net.untitledduckmod.common.platform.service.IRegistryHelper;
 
+import java.util.function.Consumer;
+
 public class FabricRegistryHelper implements IRegistryHelper {
-    public  void registerAttributes(Object optionalEvent) {
+    public void registerAttributes(Object optionalEvent) {
         FabricDefaultAttributeRegistry.register(ModEntityTypes.getDuck(), DuckEntity.getDefaultAttributes());
         FabricDefaultAttributeRegistry.register(ModEntityTypes.getGoose(), GooseEntity.getDefaultAttributes());
     }
 
     public void setupSpawning(Object optionalEvent) {
         //? if >= 1.21.1 {
-        SpawnPlacements.register(ModEntityTypes.getDuck(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DuckEntity::checkDuckSpawnRules);
-        SpawnPlacements.register(ModEntityTypes.getGoose(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GooseEntity::checkGooseSpawnRules);
+        var placement = SpawnPlacementTypes.NO_RESTRICTIONS;
         //?} else {
-        /*SpawnPlacements.register(ModEntityTypes.getDuck(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DuckEntity::checkDuckSpawnRules);
-        SpawnPlacements.register(ModEntityTypes.getGoose(), SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GooseEntity::checkGooseSpawnRules);
+        /*var placement = SpawnPlacements.Type.NO_RESTRICTIONS;
         *///?}
+        SpawnPlacements.register(ModEntityTypes.getDuck(), placement, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DuckEntity::checkDuckSpawnRules);
+        SpawnPlacements.register(ModEntityTypes.getGoose(), placement, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GooseEntity::checkGooseSpawnRules);
         // BiomeModifications is experimental but approved
         BiomeModifications.addSpawn(context -> context.hasTag(ModTags.BiomeTags.DUCK_BIOMES), CustomSpawnGroup.WATERFOWL.spawnGroup, ModEntityTypes.getDuck(),
                 Services.CONFIG.duckWeight(),
@@ -52,36 +54,20 @@ public class FabricRegistryHelper implements IRegistryHelper {
                 Services.CONFIG.gooseMaxGroupSize());
     }
 
-    //? if >= 26.1.2 {
     public void setupItemGroups(Object optionalEvent) {
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(content -> {
+        modifyTab(CreativeModeTabs.SPAWN_EGGS, content -> {
             content.accept(ModItems.DUCK_SPAWN_EGG.get());
             content.accept(ModItems.GOOSE_SPAWN_EGG.get());
         });
+        //? if >= 26.1.2 {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(content -> {
             content.insertAfter(Items.BLUE_EGG, ModItems.DUCK_EGG.get());
             content.insertAfter(Items.BLUE_EGG, ModItems.GOOSE_EGG.get());
             content.accept(ModItems.DUCK_FEATHER.get());
             content.accept(ModItems.GOOSE_FOOT.get());
         });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(content -> {
-            content.accept(ModItems.RAW_DUCK.get());
-            content.accept(ModItems.COOKED_DUCK.get());
-            content.accept(ModItems.RAW_GOOSE.get());
-            content.accept(ModItems.COOKED_GOOSE.get());
-        });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(content -> {
-            content.accept(ModItems.DUCK_SACK.get());
-            content.accept(ModItems.EMPTY_DUCK_SACK.get());
-        });
-    }
-    //?} else {
-    /*public void setupItemGroups(Object optionalEvent) {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(content -> {
-            content.accept(ModItems.DUCK_SPAWN_EGG.get());
-            content.accept(ModItems.GOOSE_SPAWN_EGG.get());
-        });
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(content -> {
+        //?} else {
+        /*modifyTab(CreativeModeTabs.INGREDIENTS, content -> {
             content.accept(ModItems.DUCK_EGG.get());
             content.accept(ModItems.GOOSE_EGG.get());
             content.accept(ModItems.DUCK_FEATHER.get());
@@ -96,17 +82,27 @@ public class FabricRegistryHelper implements IRegistryHelper {
             content.accept(ModItems.GOOSE_EGG.get());
             //?}
         });
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(content -> {
+        *///?}
+        modifyTab(CreativeModeTabs.FOOD_AND_DRINKS, content -> {
             content.accept(ModItems.RAW_DUCK.get());
             content.accept(ModItems.COOKED_DUCK.get());
             content.accept(ModItems.RAW_GOOSE.get());
             content.accept(ModItems.COOKED_GOOSE.get());
         });
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(content -> {
+        modifyTab(CreativeModeTabs.TOOLS_AND_UTILITIES, content -> {
             content.accept(ModItems.DUCK_SACK.get());
             content.accept(ModItems.EMPTY_DUCK_SACK.get());
+            content.accept(ModItems.DUCK_WHISTLE.get());
+            content.accept(ModItems.GOOSE_WHISTLE.get());
         });
     }
-    *///?}
+
+    private static void modifyTab(ResourceKey<CreativeModeTab> tab, Consumer<CreativeModeTab.Output> action) {
+        //? if >= 26.1.2 {
+        CreativeModeTabEvents.modifyOutputEvent(tab).register(action::accept);
+        //?} else {
+        /*ItemGroupEvents.modifyEntriesEvent(tab).register(action::accept);
+        *///?}
+    }
 }
 //?}

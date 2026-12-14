@@ -17,6 +17,7 @@ import net.minecraft.world.item.SpawnEggItem;
 
 import net.untitledduckmod.common.item.DuckSackItem;
 import net.untitledduckmod.common.item.WaterfowlEggItem;
+import net.untitledduckmod.common.item.WhistleItem;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -30,12 +31,14 @@ public class ModItems {
     public static Supplier<Item> DUCK_FEATHER;
     public static Supplier<Item> DUCK_SACK;
     public static Supplier<Item> EMPTY_DUCK_SACK;
+    public static Supplier<Item> DUCK_WHISTLE;
     // Goose
     public static Supplier<Item> GOOSE_SPAWN_EGG;
     public static Supplier<Item> GOOSE_EGG;
     public static Supplier<Item> RAW_GOOSE;
     public static Supplier<Item> COOKED_GOOSE;
     public static Supplier<Item> GOOSE_FOOT;
+    public static Supplier<Item> GOOSE_WHISTLE;
 
     public ModItems() {
         // Food
@@ -48,8 +51,10 @@ public class ModItems {
         DUCK_FEATHER = registerItem("duck_feather", Item::new, Item.Properties::new);
         DUCK_SACK = registerItem("duck_sack", DuckSackItem::new, Item.Properties::new);
         EMPTY_DUCK_SACK = registerItem("empty_duck_sack", Item::new, Item.Properties::new);
+        DUCK_WHISTLE = registerItem("duck_whistle", properties -> new WhistleItem(properties, WhistleItem.Type.DUCK), () -> new Item.Properties().stacksTo(1));
         GOOSE_EGG = registerItem("goose_egg", (Properties) -> new WaterfowlEggItem(Properties, ModEntityTypes::getGooseEgg, ModEntityTypes::getGoose), ModItems::eggProperties);
         GOOSE_FOOT = registerItem("goose_foot", Item::new, Item.Properties::new);
+        GOOSE_WHISTLE = registerItem("goose_whistle", properties -> new WhistleItem(properties, WhistleItem.Type.GOOSE), () -> new Item.Properties().stacksTo(1));
         // Spawn Egg
         DUCK_SPAWN_EGG = registerSpawnEggItem("duck_spawn_egg", ModEntityTypes.DUCK);
         GOOSE_SPAWN_EGG = registerSpawnEggItem("goose_spawn_egg", ModEntityTypes.GOOSE);

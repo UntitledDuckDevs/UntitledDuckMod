@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "untitledduckmod:goose_foot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    " G ",
+    " C ",
+    " S "
+  ],
+  "result": {
+    "item": "untitledduckmod:goose_whistle"
+  },
+  "show_notification": true
+}

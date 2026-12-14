@@ -19,6 +19,7 @@ public class ModSoundEvents {
     public static Supplier<SoundEvent> DUCK_DEATH;
     public static Supplier<SoundEvent> DUCKLING_DEATH;
     public static Supplier<SoundEvent> DUCK_SACK_USE;
+    public static Supplier<SoundEvent> DUCK_WHISTLE;
 
     public static Supplier<SoundEvent> GOOSE_HONK;
     public static Supplier<SoundEvent> GOOSE_LAY_EGG;
@@ -26,6 +27,7 @@ public class ModSoundEvents {
     public static Supplier<SoundEvent> GOSLING_DEATH;
     public static Supplier<SoundEvent> GOSLING_AMBIENT;
     public static Supplier<SoundEvent> GOSLING_HURT;
+    public static Supplier<SoundEvent> GOOSE_WHISTLE;
     
     public ModSoundEvents() {
         DUCK_AMBIENT = registerSoundEvent("duck_ambient");
@@ -37,6 +39,7 @@ public class ModSoundEvents {
         DUCK_DEATH = registerSoundEvent("duck_death");
         DUCKLING_DEATH = registerSoundEvent("duckling_death");
         DUCK_SACK_USE = registerSoundEvent("duck_sack_use");
+        DUCK_WHISTLE = registerSoundEvent("duck_whistle");
 
         GOOSE_HONK = registerSoundEvent("goose_honk");
         GOOSE_LAY_EGG = registerSoundEvent("goose_lay_egg");
@@ -44,6 +47,7 @@ public class ModSoundEvents {
         GOSLING_DEATH = registerSoundEvent("gosling_death");
         GOSLING_AMBIENT = registerSoundEvent("gosling_ambient");
         GOSLING_HURT = registerSoundEvent("gosling_hurt");
+        GOOSE_WHISTLE = registerSoundEvent("goose_whistle");
     }
 
     public Supplier<SoundEvent> registerSoundEvent(String name) {

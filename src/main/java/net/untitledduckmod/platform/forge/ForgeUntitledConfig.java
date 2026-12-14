@@ -35,6 +35,12 @@ public class ForgeUntitledConfig implements IUntitledConfig {
 
     public final ForgeConfigSpec.ConfigValue<List<? extends String>> INTIMIDATION_BLACKLIST;
 
+    public final ForgeConfigSpec.DoubleValue WHISTLE_RADIUS;
+    public final ForgeConfigSpec.DoubleValue WHISTLE_FOCUS_RANGE;
+    public final ForgeConfigSpec.IntValue DUCK_WHISTLE_COOLDOWN_TICKS;
+    public final ForgeConfigSpec.IntValue GOOSE_WHISTLE_COOLDOWN_TICKS;
+    public final ForgeConfigSpec.IntValue WHISTLE_RECENT_ATTACK_WINDOW_TICKS;
+
     {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -104,6 +110,24 @@ public class ForgeUntitledConfig implements IUntitledConfig {
                 .defineList("intimidation_blacklist", Lists.newArrayList("modid:test"), s -> s instanceof String);
         builder.pop();
 
+        builder.push("whistle");
+        WHISTLE_RADIUS = builder.comment("The radius around the player in which ducks and geese can hear the whistle.")
+                .worldRestart()
+                .defineInRange("whistle_radius", 24.0D, 0.0D, Double.MAX_VALUE);
+        WHISTLE_FOCUS_RANGE = builder.comment("The maximum distance at which geese can be given an attack target.")
+                .worldRestart()
+                .defineInRange("whistle_focus_range", 28.0D, 0.0D, Double.MAX_VALUE);
+        DUCK_WHISTLE_COOLDOWN_TICKS = builder.comment("The cooldown between duck whistle uses, in ticks.")
+                .worldRestart()
+                .defineInRange("duck_whistle_cooldown_ticks", 50, 0, Integer.MAX_VALUE);
+        GOOSE_WHISTLE_COOLDOWN_TICKS = builder.comment("The cooldown between goose whistle uses, in ticks.")
+                .worldRestart()
+                .defineInRange("goose_whistle_cooldown_ticks", 50, 0, Integer.MAX_VALUE);
+        WHISTLE_RECENT_ATTACK_WINDOW_TICKS = builder.comment("How many ticks after attacking a mob the whistle can still target it.")
+                .worldRestart()
+                .defineInRange("whistle_recent_attack_window_ticks", 200, 0, Integer.MAX_VALUE);
+        builder.pop();
+
         COMMON_SPEC = builder.build();
     }
 
@@ -131,6 +155,11 @@ public class ForgeUntitledConfig implements IUntitledConfig {
         }
     }
     @Override public List<? extends String> intimidationBlacklist() { return INTIMIDATION_BLACKLIST.get(); }
+    @Override public double whistleRadius() { return WHISTLE_RADIUS.get(); }
+    @Override public double whistleFocusRange() { return WHISTLE_FOCUS_RANGE.get(); }
+    @Override public int duckWhistleCooldownTicks() { return DUCK_WHISTLE_COOLDOWN_TICKS.get(); }
+    @Override public int gooseWhistleCooldownTicks() { return GOOSE_WHISTLE_COOLDOWN_TICKS.get(); }
+    @Override public int whistleRecentAttackWindowTicks() { return WHISTLE_RECENT_ATTACK_WINDOW_TICKS.get(); }
 
     @Override
     public void setup() {

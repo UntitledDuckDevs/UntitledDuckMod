@@ -39,6 +39,12 @@ public class NeoForgeUntitledConfig implements IUntitledConfig {
 
     public final ModConfigSpec.ConfigValue<List<? extends String>>  INTIMIDATION_BLACKLIST;
 
+    public final ModConfigSpec.DoubleValue WHISTLE_RADIUS;
+    public final ModConfigSpec.DoubleValue WHISTLE_FOCUS_RANGE;
+    public final ModConfigSpec.IntValue DUCK_WHISTLE_COOLDOWN_TICKS;
+    public final ModConfigSpec.IntValue GOOSE_WHISTLE_COOLDOWN_TICKS;
+    public final ModConfigSpec.IntValue WHISTLE_RECENT_ATTACK_WINDOW_TICKS;
+
     {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -114,6 +120,24 @@ public class NeoForgeUntitledConfig implements IUntitledConfig {
         INTIMIDATION_BLACKLIST = builder.comment("Intimidate effects don't work on mobs in the list")
                 .worldRestart()
                 .defineList("intimidation_blacklist", Lists.newArrayList("modid:test"), s -> s instanceof String);
+        builder.pop();
+
+        builder.push("whistle");
+        WHISTLE_RADIUS = builder.comment("The radius around the player in which ducks and geese can hear the whistle.")
+                .worldRestart()
+                .defineInRange("whistle_radius", 24.0D, 0.0D, Double.MAX_VALUE);
+        WHISTLE_FOCUS_RANGE = builder.comment("The maximum distance at which geese can be given an attack target.")
+                .worldRestart()
+                .defineInRange("whistle_focus_range", 28.0D, 0.0D, Double.MAX_VALUE);
+        DUCK_WHISTLE_COOLDOWN_TICKS = builder.comment("The cooldown between duck whistle uses, in ticks.")
+                .worldRestart()
+                .defineInRange("duck_whistle_cooldown_ticks", 50, 0, Integer.MAX_VALUE);
+        GOOSE_WHISTLE_COOLDOWN_TICKS = builder.comment("The cooldown between goose whistle uses, in ticks.")
+                .worldRestart()
+                .defineInRange("goose_whistle_cooldown_ticks", 50, 0, Integer.MAX_VALUE);
+        WHISTLE_RECENT_ATTACK_WINDOW_TICKS = builder.comment("How many ticks after attacking a mob the whistle can still target it.")
+                .worldRestart()
+                .defineInRange("whistle_recent_attack_window_ticks", 200, 0, Integer.MAX_VALUE);
         builder.pop();
 
         //? if >= 26.3 {
@@ -197,6 +221,26 @@ public class NeoForgeUntitledConfig implements IUntitledConfig {
 
     public List<? extends String> intimidationBlacklist() {
         return INTIMIDATION_BLACKLIST.get();
+    }
+
+    public double whistleRadius() {
+        return WHISTLE_RADIUS.get();
+    }
+
+    public double whistleFocusRange() {
+        return WHISTLE_FOCUS_RANGE.get();
+    }
+
+    public int duckWhistleCooldownTicks() {
+        return DUCK_WHISTLE_COOLDOWN_TICKS.get();
+    }
+
+    public int gooseWhistleCooldownTicks() {
+        return GOOSE_WHISTLE_COOLDOWN_TICKS.get();
+    }
+
+    public int whistleRecentAttackWindowTicks() {
+        return WHISTLE_RECENT_ATTACK_WINDOW_TICKS.get();
     }
 
     public void setup() {

@@ -1,8 +1,8 @@
 package net.untitledduckmod.platform.fabric;
 
-import net.untitledduckmod.common.helper.Ids;
 
 //? fabric {
+import net.untitledduckmod.common.helper.Ids;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

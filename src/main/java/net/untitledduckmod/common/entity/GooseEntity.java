@@ -35,6 +35,7 @@ import software.bernie.geckolib.core.keyframe.event.ParticleKeyframeEvent;
 import software.bernie.geckolib.util.GeckoLibUtil;
 *///?}
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 //? if >= 1.21.1 {
 import net.minecraft.core.component.DataComponents;
 //?}
@@ -57,6 +58,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -97,6 +101,7 @@ import net.minecraft.world.phys.Vec3;
 import net.untitledduckmod.common.entity.ai.goal.common.EatGoal;
 import net.untitledduckmod.common.entity.ai.goal.common.WFollowOwnerGoal;
 import net.untitledduckmod.common.entity.ai.goal.common.SwimGoal;
+import net.untitledduckmod.common.entity.ai.goal.common.WhistleRecallGoal;
 import net.untitledduckmod.common.helper.ItemHelper;
 import net.untitledduckmod.common.init.*;
 import net.untitledduckmod.common.platform.Services;
@@ -284,6 +289,7 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
 
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(5, new WhistleRecallGoal(this, 1.65D));
 
         this.goalSelector.addGoal(4, new EatGoal(this));
 
@@ -623,6 +629,76 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
+
+    @Override
+    protected void playWhistleResponseSound() {
+        if (isBaby()) {
+            this.playSound(ModSoundEvents.GOSLING_AMBIENT.get(), 0.4F, getVoicePitch());
+            return;
+        }
+        this.playSound(ModSoundEvents.GOOSE_HONK.get(), 0.7F, getVoicePitch());
+        if (getAnimation() == ANIMATION_IDLE && !isInWater() && getTarget() == null) {
+            setAnimation(ANIMATION_DANCE);
+            animationTimer = 20;
+        }
+    }
+
+    public void onWhistleCommand(Player owner, @Nullable LivingEntity focusTarget, int responseDelayTicks) {
+        if (focusTarget == null) {
+            if (this.isTame() && this.isOwnedBy(owner)) {
+                this.setOrderedToSit(!this.isOrderedToSit());
+                this.jumping = false;
+                this.navigation.stop();
+                this.setTarget(null);
+                stopWhistleRecall();
+                clearWhistleResponse();
+            }
+            return;
+        }
+
+        scheduleWhistleResponse(responseDelayTicks);
+        if (this.isTame() && this.isOwnedBy(owner)) {
+            if (this.isOrderedToSit()) {
+                this.setOrderedToSit(false);
+            }
+            this.addEffect(new MobEffectInstance(rallySpeedEffect(), 60, 0));
+            this.addEffect(new MobEffectInstance(rallyStrengthEffect(), 60, 0));
+            this.level().broadcastEntityEvent(this, (byte) 100);
+
+            if (!this.isBaby() && focusTarget != this && this.canAttack(focusTarget)) {
+                stopWhistleRecall();
+                this.setTarget(focusTarget);
+            } else {
+                recallFromWhistle();
+            }
+        }
+    }
+
+    //? if >= 1.21.11 {
+    private static Holder<MobEffect> rallySpeedEffect() {
+        return MobEffects.SPEED;
+    }
+
+    private static Holder<MobEffect> rallyStrengthEffect() {
+        return MobEffects.STRENGTH;
+    }
+    //?} elif >= 1.21.1 {
+    /*private static Holder<MobEffect> rallySpeedEffect() {
+        return MobEffects.MOVEMENT_SPEED;
+    }
+
+    private static Holder<MobEffect> rallyStrengthEffect() {
+        return MobEffects.DAMAGE_BOOST;
+    }
+    *///?} else {
+    /*private static MobEffect rallySpeedEffect() {
+        return MobEffects.MOVEMENT_SPEED;
+    }
+
+    private static MobEffect rallyStrengthEffect() {
+        return MobEffects.DAMAGE_BOOST;
+    }
+    *///?}
 
     @Override
     public void playAmbientSound() {

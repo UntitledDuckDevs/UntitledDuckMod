@@ -40,5 +40,15 @@ public interface IUntitledConfig {
 
     List<? extends String> intimidationBlacklist();
 
+    double whistleRadius();
+
+    double whistleFocusRange();
+
+    int duckWhistleCooldownTicks();
+
+    int gooseWhistleCooldownTicks();
+
+    int whistleRecentAttackWindowTicks();
+
     void setup();
 }

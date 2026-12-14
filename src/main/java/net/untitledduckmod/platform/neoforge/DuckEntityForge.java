@@ -1,24 +1,12 @@
 package net.untitledduckmod.platform.neoforge;
 
-//? if neoforge && >= 26.4 {
+//? neoforge {
 
 /*import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.untitledduckmod.common.entity.DuckEntity;
-import net.untitledduckmod.common.entity.WaterfowlEntity;
-
-public class DuckEntityForge extends DuckEntity {
-    public DuckEntityForge(EntityType<? extends WaterfowlEntity> entityType, Level world) {
-        super(entityType, world);
-    }
-}
-*///?}
-
-//? if neoforge && < 26.4 {
-
-/*import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
+//? if < 26.4 {
 import net.neoforged.neoforge.fluids.FluidType;
+//?}
 import net.untitledduckmod.common.entity.DuckEntity;
 import net.untitledduckmod.common.entity.WaterfowlEntity;
 
@@ -27,9 +15,11 @@ public class DuckEntityForge extends DuckEntity {
         super(entityType, world);
     }
 
+    //? if < 26.4 {
     @Override
     public void jumpInFluid(FluidType type) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.04D, 0.0D));
     }
+    //?}
 }
 *///?}

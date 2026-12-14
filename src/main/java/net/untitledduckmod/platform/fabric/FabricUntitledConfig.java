@@ -51,6 +51,17 @@ public class FabricUntitledConfig extends TinyConfig implements IUntitledConfig 
     @Entry(category = "intimidation")
     public static List<String> intimidation_blacklist = Lists.newArrayList("modid:test");
 
+    @Entry(category = "whistle", min = 0.0D)
+    public static double whistle_radius = 24.0D;
+    @Entry(category = "whistle", min = 0.0D)
+    public static double whistle_focus_range = 28.0D;
+    @Entry(category = "whistle")
+    public static int duck_whistle_cooldown_ticks = 50;
+    @Entry(category = "whistle")
+    public static int goose_whistle_cooldown_ticks = 50;
+    @Entry(category = "whistle")
+    public static int whistle_recent_attack_window_ticks = 200;
+
     public int duckWeight() {
         return duck_spawn_weight;
     }
@@ -121,6 +132,26 @@ public class FabricUntitledConfig extends TinyConfig implements IUntitledConfig 
 
     public List<? extends String> intimidationBlacklist() {
         return intimidation_blacklist;
+    }
+
+    public double whistleRadius() {
+        return whistle_radius;
+    }
+
+    public double whistleFocusRange() {
+        return whistle_focus_range;
+    }
+
+    public int duckWhistleCooldownTicks() {
+        return duck_whistle_cooldown_ticks;
+    }
+
+    public int gooseWhistleCooldownTicks() {
+        return goose_whistle_cooldown_ticks;
+    }
+
+    public int whistleRecentAttackWindowTicks() {
+        return whistle_recent_attack_window_ticks;
     }
 
     public void setup() {

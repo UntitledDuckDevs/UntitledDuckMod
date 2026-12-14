@@ -20,8 +20,7 @@ import net.untitledduckmod.common.init.ModEntityTypes;
 //? if >= 1.21.11 {
 import net.untitledduckmod.client.screen.MouthScreen;
 import net.untitledduckmod.common.init.ModMenus;
-//?}
-//? if < 1.21.11 {
+//?} else {
 /*import net.untitledduckmod.client.screen.MouthScreen;
 import net.untitledduckmod.common.init.ModMenus;
 *///?}
