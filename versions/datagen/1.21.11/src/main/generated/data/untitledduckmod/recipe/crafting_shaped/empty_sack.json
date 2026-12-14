@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "F": "untitledduckmod:duck_feather",
+    "F": "#c:feathers",
     "L": "minecraft:leather"
   },
   "pattern": [
@@ -12,6 +12,6 @@
   ],
   "result": {
     "count": 1,
-    "id": "untitledduckmod:empty_duck_sack"
+    "id": "untitledduckmod:empty_sack"
   }
 }

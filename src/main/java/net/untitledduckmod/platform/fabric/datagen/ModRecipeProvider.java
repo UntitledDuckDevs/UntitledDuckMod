@@ -14,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.untitledduckmod.common.init.ModItems;
+import net.untitledduckmod.common.init.ModTags;
 import net.untitledduckmod.common.helper.Ids;
 
 //? if >= 26.3 {
@@ -142,13 +143,13 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .define('X', Items.FLINT)
                         .define('Y', ModItems.DUCK_FEATHER.get()),
                 "has_duck_feather", ModItems.DUCK_FEATHER.get(), "crafting_shaped/arrow", output, unlocker);
-        save(shaped(items, RecipeCategory.TOOLS, ModItems.EMPTY_DUCK_SACK.get(), 1)
+        save(shaped(items, RecipeCategory.TOOLS, ModItems.EMPTY_SACK.get(), 1)
                         .pattern(" F ")
                         .pattern("L L")
                         .pattern(" L ")
                         .define('L', Items.LEATHER)
-                        .define('F', ModItems.DUCK_FEATHER.get()),
-                "has_duck_feather", ModItems.DUCK_FEATHER.get(), "crafting_shaped/empty_duck_sack", output, unlocker);
+                        .define('F', ModTags.ItemTags.FEATHERS),
+                "has_duck_feather", ModItems.DUCK_FEATHER.get(), "crafting_shaped/empty_sack", output, unlocker);
         save(shaped(items, RecipeCategory.TOOLS, ModItems.DUCK_WHISTLE.get(), 1)
                         .pattern(" F ")
                         .pattern(" C ")

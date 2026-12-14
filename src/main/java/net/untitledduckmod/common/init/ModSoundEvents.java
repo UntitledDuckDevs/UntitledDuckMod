@@ -27,6 +27,7 @@ public class ModSoundEvents {
     public static Supplier<SoundEvent> GOSLING_DEATH;
     public static Supplier<SoundEvent> GOSLING_AMBIENT;
     public static Supplier<SoundEvent> GOSLING_HURT;
+    public static Supplier<SoundEvent> GOOSE_SACK_USE;
     public static Supplier<SoundEvent> GOOSE_WHISTLE;
     
     public ModSoundEvents() {
@@ -47,6 +48,7 @@ public class ModSoundEvents {
         GOSLING_DEATH = registerSoundEvent("gosling_death");
         GOSLING_AMBIENT = registerSoundEvent("gosling_ambient");
         GOSLING_HURT = registerSoundEvent("gosling_hurt");
+        GOOSE_SACK_USE = registerSoundEvent("goose_sack_use");
         GOOSE_WHISTLE = registerSoundEvent("goose_whistle");
     }
 

@@ -91,7 +91,8 @@ public class FabricRegistryHelper implements IRegistryHelper {
         });
         modifyTab(CreativeModeTabs.TOOLS_AND_UTILITIES, content -> {
             content.accept(ModItems.DUCK_SACK.get());
-            content.accept(ModItems.EMPTY_DUCK_SACK.get());
+            content.accept(ModItems.GOOSE_SACK.get());
+            content.accept(ModItems.EMPTY_SACK.get());
             content.accept(ModItems.DUCK_WHISTLE.get());
             content.accept(ModItems.GOOSE_WHISTLE.get());
         });

@@ -37,9 +37,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 *///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-//? if >= 1.21.1 {
-import net.minecraft.core.component.DataComponents;
-//?}
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,7 +51,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -68,13 +64,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-//? if >= 26.3 {
-import net.minecraft.util.Prediction;
-//?}
 import net.minecraft.world.item.ItemStack;
-//? if >= 1.21.1 {
-import net.minecraft.world.item.component.CustomData;
-//?}
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -83,7 +73,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.*;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 //? if >= 1.21.11 {
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
@@ -105,6 +94,7 @@ import net.untitledduckmod.common.entity.ai.goal.common.SwimGoal;
 import net.untitledduckmod.common.entity.ai.goal.common.WhistleRecallGoal;
 import net.untitledduckmod.common.helper.ItemHelper;
 import net.untitledduckmod.common.init.*;
+import net.untitledduckmod.common.item.SackItem;
 import net.untitledduckmod.common.platform.Services;
 import org.jetbrains.annotations.Nullable;
 
@@ -118,8 +108,6 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
 //?} else {
 /*public class DuckEntity extends WaterfowlEntity implements VibrationSystem, AnimationController.ParticleKeyframeHandler<DuckEntity> {
 *///?}
-    public static final String IS_FROM_SACK_TAG = "isFromSack";
-
     private static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(DuckEntity.class, EntityDataSerializers.BOOLEAN);
 
     public static final byte ANIMATION_DIVE = 2;
@@ -128,7 +116,6 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
     private static final RawAnimation DANCE_ANIM = RawAnimation.begin().thenPlay("dance");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private boolean isFromSack = false;
     private int whistleDanceTicks = 0;
     private @Nullable BlockPos jukeboxPos;
     private VibrationSystem.Data vibrationListenerData;
@@ -225,21 +212,18 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
     @Override
     public void addAdditionalSaveData(ValueOutput view) {
         super.addAdditionalSaveData(view);
-        view.putBoolean(IS_FROM_SACK_TAG, isFromSack);
         view.store("listener", Data.CODEC, this.vibrationListenerData);
     }
 
     @Override
     public void readAdditionalSaveData(ValueInput view) {
         super.readAdditionalSaveData(view);
-        setFromSack(view.getBooleanOr(IS_FROM_SACK_TAG, false));
         this.vibrationListenerData = view.read("listener", Data.CODEC).orElseGet(VibrationSystem.Data::new);
     }
     //?} else {
     /*@Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean(IS_FROM_SACK_TAG, isFromSack);
         DataResult<Tag> result = Data.CODEC.encodeStart(NbtOps.INSTANCE, this.vibrationListenerData);
         result.resultOrPartial(LOGGER::error).ifPresent(nbt -> tag.put("listener", nbt));
     }
@@ -247,7 +231,6 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setFromSack(tag.getBoolean(IS_FROM_SACK_TAG));
         if (tag.contains("listener", Tag.TAG_COMPOUND)) {
             DataResult<VibrationSystem.Data> result = Data.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.getCompound("listener")));
             result.resultOrPartial(LOGGER::error).ifPresent(data -> this.vibrationListenerData = data);
@@ -385,6 +368,11 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
     }
 
     @Override
+    protected SackItem.Type getSackType() {
+        return SackItem.Type.DUCK;
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         //? if >= 1.21.1 {
@@ -445,51 +433,6 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack stackInHand = player.getItemInHand(hand);
-        if (stackInHand.getItem() == ModItems.EMPTY_DUCK_SACK.get()) {
-            //? if >= 1.21.11 {
-            TagValueOutput duckData = TagValueOutput.createWithoutContext(errorReporter);
-
-            if (saveAsPassenger(duckData)) {
-            //?} else {
-            /*CompoundTag duckData = this.saveWithoutId(new CompoundTag());
-
-            if (true) {
-            *///?}
-                ItemHelper.consumeItem(player, stackInHand);
-
-                ItemStack duckSack = new ItemStack(ModItems.DUCK_SACK.get());
-                //? if >= 1.21.11 {
-                duckSack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(duckData.buildResult()));
-                //?} elif >= 1.21.1 {
-                /*duckSack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(duckData));
-                *///?} else {
-                /*CompoundTag sackTag = new CompoundTag();
-                sackTag.put("EntityTag", duckData);
-                duckSack.setTag(sackTag);
-                *///?}
-
-                if (stackInHand.isEmpty()) {
-                    player.setItemInHand(hand, duckSack);
-                } else if (!player.addItem(duckSack)) {
-                    //? if >= 26.3 {
-                    player.drop(duckSack, false, Prediction.SERVER_ONLY);
-                    //?} else {
-                    /*player.drop(duckSack, false);
-                    *///?}
-                }
-                this.level().playSound(null, blockPosition(), ModSoundEvents.DUCK_SACK_USE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
-            } else {
-                LOGGER.error("Could not save duck data to duck sack!");
-            }
-
-            discard();
-            return InteractionResult.SUCCESS;
-        }
-        return super.mobInteract(player, hand);
-    }
-
     protected boolean isTamableItem(ItemStack stack) {
         return getTamingIngredient().test(stack);
     }
@@ -674,19 +617,6 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
                     vel.x, vel.y + 0.05D, vel.z);
             *///?}
         }
-    }
-
-    @Override
-    public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || isFromSack;
-    }
-
-    public boolean isFromSack() {
-        return isFromSack;
-    }
-
-    public void setFromSack(boolean fromSack) {
-        isFromSack = fromSack;
     }
 
     @Override

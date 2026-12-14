@@ -12,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 *///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -45,15 +46,44 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.untitledduckmod.common.entity.DuckEntity;
+import net.untitledduckmod.common.entity.GooseEntity;
+import net.untitledduckmod.common.entity.WaterfowlEntity;
 import net.untitledduckmod.common.helper.ItemHelper;
 import net.untitledduckmod.common.helper.NbtHelper;
 import net.untitledduckmod.common.init.ModEntityTypes;
 import net.untitledduckmod.common.init.ModItems;
 import net.untitledduckmod.common.init.ModSoundEvents;
 
-public class DuckSackItem extends Item {
-    public DuckSackItem(Properties properties) {
+import java.util.function.Supplier;
+
+public class SackItem extends Item {
+    public enum Type {
+        DUCK("duck", () -> ModItems.DUCK_SACK.get(),
+                () -> ModEntityTypes.getDuck(), () -> ModSoundEvents.DUCK_SACK_USE.get(), DuckEntity.class),
+        GOOSE("goose", () -> ModItems.GOOSE_SACK.get(),
+                () -> ModEntityTypes.getGoose(), () -> ModSoundEvents.GOOSE_SACK_USE.get(), GooseEntity.class);
+
+        public final String id;
+        public final Supplier<Item> filledSack;
+        public final Supplier<EntityType<?>> entityType;
+        public final Supplier<SoundEvent> useSound;
+        public final Class<? extends WaterfowlEntity> entityClass;
+
+        Type(String id, Supplier<Item> filledSack, Supplier<EntityType<?>> entityType,
+             Supplier<SoundEvent> useSound, Class<? extends WaterfowlEntity> entityClass) {
+            this.id = id;
+            this.filledSack = filledSack;
+            this.entityType = entityType;
+            this.useSound = useSound;
+            this.entityClass = entityClass;
+        }
+    }
+
+    private final Type type;
+
+    public SackItem(Properties properties, Type type) {
         super(properties);
+        this.type = type;
     }
 
     @Override
@@ -125,9 +155,9 @@ public class DuckSackItem extends Item {
     private ItemStack onSackUsed(Level world, Player user, BlockPos pos, ItemStack stack) {
         user.awardStat(Stats.ITEM_USED.get(this));
         world.gameEvent(user, GameEvent.ENTITY_PLACE, pos);
-        world.playSound(user, pos, ModSoundEvents.DUCK_SACK_USE.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        world.playSound(user, pos, type.useSound.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         ItemHelper.consumeItem(user, stack);
-        return new ItemStack(ModItems.EMPTY_DUCK_SACK.get());
+        return new ItemStack(ModItems.EMPTY_SACK.get());
     }
 
     private static void dropItem(Player user, ItemStack stack) {
@@ -150,7 +180,7 @@ public class DuckSackItem extends Item {
     private boolean placeCreature(ServerLevel world, BlockPos pos, CompoundTag itemData) {
         CompoundTag entityData = itemData.copy();
         // Remove uuid when there already is a creature with same uuid.
-        // This makes it possible to use the duck sack in creative, cloning every tag except the uuid.
+        // This makes it possible to use the sack in creative, cloning every tag except the uuid.
         //? if >= 1.21.11 {
         if (NbtHelper.containsUuid(entityData, Entity.TAG_UUID) && world.getEntity(NbtHelper.getUuid(entityData, Entity.TAG_UUID)) != null) {
             entityData.remove("UUID");
@@ -161,15 +191,15 @@ public class DuckSackItem extends Item {
         }
         *///?}
 
-        var entityType = EntityType.getKey(ModEntityTypes.getDuck()).toString();
+        var entityType = EntityType.getKey(type.entityType.get()).toString();
 
-        // This makes it possible to use duck sack with an empty nbt
+        // This makes it possible to use the sack with an empty nbt
         if (!entityData.contains("id")) {
             entityData.putString("id", entityType);
         }
 
         //? if >= 1.21.11 {
-        var errorReporter = new ProblemReporter.ScopedCollector(() -> entityType, DuckEntity.LOGGER);
+        var errorReporter = new ProblemReporter.ScopedCollector(() -> entityType, WaterfowlEntity.LOGGER);
         var nbtReadView = TagValueInput.create(errorReporter, world.registryAccess(), entityData);
         //? if >= 26.2 {
         var optional = EntityType.create(nbtReadView, world, new EntitySpawnRequest(EntitySpawnReason.BUCKET, false));
@@ -180,23 +210,24 @@ public class DuckSackItem extends Item {
         /*var optional = EntityType.create(entityData, world);
         *///?}
 
-        if (optional.isPresent() && optional.get() instanceof DuckEntity duck) {
+        if (optional.isPresent() && type.entityClass.isInstance(optional.get())) {
+            WaterfowlEntity waterfowl = (WaterfowlEntity) optional.get();
             //? if >= 1.21.11 {
-            duck.readAdditionalSaveData(nbtReadView);
+            waterfowl.readAdditionalSaveData(nbtReadView);
             //?} else {
-            /*duck.readAdditionalSaveData(entityData);
+            /*waterfowl.readAdditionalSaveData(entityData);
             *///?}
-            duck.setFromSack(true);
+            waterfowl.setFromSack(true);
             //? if >= 1.21.11 {
-            duck.snapTo(
+            waterfowl.snapTo(
             //?} else {
-            /*duck.moveTo(
+            /*waterfowl.moveTo(
             *///?}
                     (double) pos.getX() + 0.5D, (double) pos.getY() + 0.4D, (double) pos.getZ() + 0.5D,
                     Mth.wrapDegrees(world.getRandom().nextFloat() * 360.0F), 0.0F
             );
-            duck.playAmbientSound();
-            world.addFreshEntityWithPassengers(duck);
+            waterfowl.playAmbientSound();
+            world.addFreshEntityWithPassengers(waterfowl);
             return true;
         }
 
@@ -214,13 +245,13 @@ public class DuckSackItem extends Item {
         *///?}
             if (itemData.contains("CustomName")) {
                 //? if >= 1.21.11 {
-                Component duckName = Component.literal(itemData.getString("CustomName").orElse("duck"));
+                Component waterfowlName = Component.literal(itemData.getString("CustomName").orElse(type.id));
                 //?} elif >= 1.21.1 {
-                /*Component duckName = Component.literal(itemData.getString("CustomName"));
+                /*Component waterfowlName = Component.literal(itemData.getString("CustomName"));
                 *///?} else {
-                /*Component duckName = Component.Serializer.fromJson(itemData.getString("CustomName"));
+                /*Component waterfowlName = Component.Serializer.fromJson(itemData.getString("CustomName"));
                 *///?}
-                return Component.translatable("item.untitledduckmod.duck_sack.named", duckName);
+                return Component.translatable("item.untitledduckmod." + type.id + "_sack.named", waterfowlName);
             }
         }
         return super.getName(stack);

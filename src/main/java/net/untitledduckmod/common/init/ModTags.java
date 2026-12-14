@@ -39,6 +39,7 @@ public class ModTags {
         public static final TagKey<Item> GOOSE_TAMING_FOOD = create("goose_taming_food");
         public static final TagKey<Item> RAW_MEAT = createC("foods/raw_meat");
         public static final TagKey<Item> COOKED_MEAT = createC("foods/cooked_meat");
+        public static final TagKey<Item> FEATHERS = createC("feathers");
 
         private static TagKey<Item> createC(String name) {
             return TagKey.create(Registries.ITEM, Ids.of("c", name));

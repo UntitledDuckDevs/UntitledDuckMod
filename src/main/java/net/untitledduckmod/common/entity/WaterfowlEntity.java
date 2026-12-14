@@ -16,6 +16,7 @@ import com.mojang.logging.LogUtils;
 //? if >= 1.21.1 {
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 //?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,8 +25,12 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+//? if >= 26.3 {
+import net.minecraft.util.Prediction;
+//?}
 //? if >= 1.21.11 {
 import net.minecraft.util.ProblemReporter;
 //?}
@@ -52,6 +57,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.untitledduckmod.common.entity.ai.navigation.WaterfowlPathNavigation;
 //? if >= 1.21.11 {
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
@@ -61,6 +67,8 @@ import net.minecraft.world.phys.Vec3;
 import net.untitledduckmod.common.entity.inv.ListenableSimpleContainer;
 import net.untitledduckmod.common.helper.ItemHelper;
 import net.untitledduckmod.common.helper.MouthGuiHelper;
+import net.untitledduckmod.common.init.ModItems;
+import net.untitledduckmod.common.item.SackItem;
 import net.untitledduckmod.common.platform.Services;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -82,6 +90,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     public static final String MOUTH_ITEM_TAG = "MouthItem";
     public static final String VARIANT_TAG = "Variant";
     public static final String BABY_SCALE_TAG = "BabyScale";
+    public static final String IS_FROM_SACK_TAG = "isFromSack";
     public static final float SWIM_SPEED_MULTIPLIER = 3.0f;
     //? if >= 1.21.11 {
     public static final DataTicket<Boolean> LOOKING_AROUND_TICKET = DataTicket.create("look_around", Boolean.class);
@@ -122,6 +131,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     protected boolean panicked = false;
     private int whistleRespondDelayTicks = 0;
     private int whistleRecallTicks = 0;
+    private boolean isFromSack = false;
     protected WaterfowlEntity(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
         eggLayTime = getRandomLayTime();
@@ -202,6 +212,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         output.putInt(RANDOM_FORCE_EAT_TICK_TAG, randomForceEatTick);
         output.putFloat(BABY_SCALE_TAG, getBabyScale());
         output.storeNullable(MOUTH_ITEM_TAG, ItemStack.OPTIONAL_CODEC, this.mouthInventory.getItem(0));
+        output.putBoolean(IS_FROM_SACK_TAG, isFromSack);
     }
     //?} elif >= 1.21.1 {
     /*public void addAdditionalSaveData(CompoundTag tag) {
@@ -211,8 +222,8 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         tag.putInt(HELD_FOOD_TICK_TAG, heldFoodTick);
         tag.putInt(RANDOM_FORCE_EAT_TICK_TAG, randomForceEatTick);
         tag.putFloat(BABY_SCALE_TAG, getBabyScale());
+        tag.putBoolean(IS_FROM_SACK_TAG, isFromSack);
         tag.put(MOUTH_ITEM_TAG, this.mouthInventory.getItem(0).saveOptional(this.registryAccess()));
-
     }
     *///?} else {
     /*public void addAdditionalSaveData(CompoundTag tag) {
@@ -222,6 +233,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         tag.putInt(HELD_FOOD_TICK_TAG, heldFoodTick);
         tag.putInt(RANDOM_FORCE_EAT_TICK_TAG, randomForceEatTick);
         tag.putFloat(BABY_SCALE_TAG, getBabyScale());
+        tag.putBoolean(IS_FROM_SACK_TAG, isFromSack);
         tag.put(MOUTH_ITEM_TAG, this.mouthInventory.getItem(0).save(new CompoundTag()));
     }
     *///?}
@@ -236,6 +248,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         this.heldFoodTick = view.getIntOr(HELD_FOOD_TICK_TAG, 0);
         this.randomForceEatTick = view.getIntOr(RANDOM_FORCE_EAT_TICK_TAG, generateRandomForceEatTick());
         this.mouthInventory.setItem(0, view.read(MOUTH_ITEM_TAG, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        setFromSack(view.getBooleanOr(IS_FROM_SACK_TAG, false));
     }
     //?} elif >= 1.21.1 {
     /*@Override
@@ -247,6 +260,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         this.heldFoodTick = tag.getInt(HELD_FOOD_TICK_TAG);
         this.randomForceEatTick = tag.contains(RANDOM_FORCE_EAT_TICK_TAG) ? tag.getInt(RANDOM_FORCE_EAT_TICK_TAG) : generateRandomForceEatTick();
         this.mouthInventory.setItem(0, ItemStack.parseOptional(this.registryAccess(), tag.getCompound(MOUTH_ITEM_TAG)));
+        setFromSack(tag.getBoolean(IS_FROM_SACK_TAG));
     }
     *///?} else {
     /*@Override
@@ -258,6 +272,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         this.heldFoodTick = tag.getInt(HELD_FOOD_TICK_TAG);
         this.randomForceEatTick = tag.contains(RANDOM_FORCE_EAT_TICK_TAG) ? tag.getInt(RANDOM_FORCE_EAT_TICK_TAG) : generateRandomForceEatTick();
         this.mouthInventory.setItem(0, ItemStack.of(tag.getCompound(MOUTH_ITEM_TAG)));
+        setFromSack(tag.getBoolean(IS_FROM_SACK_TAG));
     }
     *///?}
 
@@ -332,6 +347,8 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     }
 
     public abstract boolean isEdibleFood(ItemStack stack);
+
+    protected abstract SackItem.Type getSackType();
 
     public byte getVariant() {
         return entityData.get(VARIANT);
@@ -476,6 +493,49 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stackInHand = player.getItemInHand(hand);
+        SackItem.Type sackType = getSackType();
+        if (stackInHand.getItem() == ModItems.EMPTY_SACK.get()) {
+            //? if >= 1.21.11 {
+            TagValueOutput data = TagValueOutput.createWithoutContext(errorReporter);
+
+            if (saveAsPassenger(data)) {
+            //?} else {
+            /*CompoundTag data = this.saveWithoutId(new CompoundTag());
+
+            if (true) {
+            *///?}
+                ItemHelper.consumeItem(player, stackInHand);
+
+                ItemStack sack = new ItemStack(sackType.filledSack.get());
+                //? if >= 1.21.11 {
+                sack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(data.buildResult()));
+                //?} elif >= 1.21.1 {
+                /*sack.set(DataComponents.BUCKET_ENTITY_DATA, CustomData.of(data));
+                *///?} else {
+                /*CompoundTag sackTag = new CompoundTag();
+                sackTag.put("EntityTag", data);
+                sack.setTag(sackTag);
+                *///?}
+
+                if (stackInHand.isEmpty()) {
+                    player.setItemInHand(hand, sack);
+                } else if (!player.addItem(sack)) {
+                    //? if >= 26.3 {
+                    player.drop(sack, false, Prediction.SERVER_ONLY);
+                    //?} else {
+                    /*player.drop(sack, false);
+                    *///?}
+                }
+                this.level().playSound(null, blockPosition(), sackType.useSound.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+            } else {
+                LOGGER.error("Could not save {} data to {} sack!", sackType.id, sackType.id);
+            }
+
+            discard();
+            return InteractionResult.SUCCESS;
+        }
+
         // TODO: Cleanup
         //? if >= 1.21.11 {
         if (player.isShiftKeyDown() && this.isTame() && this.isOwnedBy(player)) {
@@ -658,6 +718,19 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     }
 
     public void onWhistleRecallFinished() {
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || isFromSack;
+    }
+
+    public boolean isFromSack() {
+        return isFromSack;
+    }
+
+    public void setFromSack(boolean fromSack) {
+        isFromSack = fromSack;
     }
 
 

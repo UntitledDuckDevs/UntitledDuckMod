@@ -91,7 +91,8 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
                 event.accept(ModItems.COOKED_GOOSE.get());
             } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 event.accept(ModItems.DUCK_SACK.get());
-                event.accept(ModItems.EMPTY_DUCK_SACK.get());
+                event.accept(ModItems.GOOSE_SACK.get());
+                event.accept(ModItems.EMPTY_SACK.get());
                 event.accept(ModItems.DUCK_WHISTLE.get());
                 event.accept(ModItems.GOOSE_WHISTLE.get());
             }

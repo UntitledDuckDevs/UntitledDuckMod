@@ -16,12 +16,15 @@
   "untitledduckmod.subtitle.duck_lay_egg": "鴨子下蛋",
   "untitledduckmod.subtitle.duck_sack_use": "鴨袋使用聲",
   "item.untitledduckmod.duck_sack": "鴨袋",
-  "item.untitledduckmod.empty_duck_sack": "空袋",
+  "item.untitledduckmod.empty_sack": "空袋",
   "item.untitledduckmod.duck_sack.named": "鴨袋內有 %s",
   "item.untitledduckmod.duck_whistle": "鴨哨",
   "untitledduckmod.subtitle.duck_whistle": "鴨哨吹響",
 
   "untitledduckmod.subtitle.goose_honk": "白鵠咕咕",
+  "untitledduckmod.subtitle.goose_sack_use": "白鵠袋使用聲",
+  "item.untitledduckmod.goose_sack": "白鵠袋",
+  "item.untitledduckmod.goose_sack.named": "白鵠袋內有 %s",
   "item.untitledduckmod.goose_egg": "鵠蛋",
   "item.untitledduckmod.raw_goose": "生鵠肉",
   "item.untitledduckmod.cooked_goose": "烤鵠肉",
@@ -39,4 +42,3 @@
   "item.minecraft.lingering_potion.effect.intimidation": "滯留 威嚇 藥水",
   "item.minecraft.splash_potion.effect.intimidation": "飛濺 威嚇 藥水"
 }
-

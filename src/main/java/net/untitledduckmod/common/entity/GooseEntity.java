@@ -104,6 +104,7 @@ import net.untitledduckmod.common.entity.ai.goal.common.SwimGoal;
 import net.untitledduckmod.common.entity.ai.goal.common.WhistleRecallGoal;
 import net.untitledduckmod.common.helper.ItemHelper;
 import net.untitledduckmod.common.init.*;
+import net.untitledduckmod.common.item.SackItem;
 import net.untitledduckmod.common.platform.Services;
 import org.jetbrains.annotations.Nullable;
 
@@ -278,6 +279,11 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
     @Override
     public int getMouthHolderType() {
         return 1;
+    }
+
+    @Override
+    protected SackItem.Type getSackType() {
+        return SackItem.Type.GOOSE;
     }
 
     @Override

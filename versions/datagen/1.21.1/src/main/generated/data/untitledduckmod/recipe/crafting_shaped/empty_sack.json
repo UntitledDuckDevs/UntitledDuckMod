@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "F": {
-      "item": "untitledduckmod:duck_feather"
+      "tag": "c:feathers"
     },
     "L": {
       "item": "minecraft:leather"
@@ -15,7 +15,7 @@
     " L "
   ],
   "result": {
-    "item": "untitledduckmod:empty_duck_sack"
-  },
-  "show_notification": true
+    "count": 1,
+    "id": "untitledduckmod:empty_sack"
+  }
 }

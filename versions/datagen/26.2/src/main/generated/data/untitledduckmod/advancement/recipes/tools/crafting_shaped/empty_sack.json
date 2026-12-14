@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "untitledduckmod:duck_feather"
-            ]
+            "items": "untitledduckmod:duck_feather"
           }
         ]
       },
@@ -15,21 +13,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "untitledduckmod:crafting_shaped/empty_duck_sack"
+        "recipe": "untitledduckmod:crafting_shaped/empty_sack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_duck_feather",
-      "has_the_recipe"
+      "has_the_recipe",
+      "has_duck_feather"
     ]
   ],
   "rewards": {
     "recipes": [
-      "untitledduckmod:crafting_shaped/empty_duck_sack"
+      "untitledduckmod:crafting_shaped/empty_sack"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

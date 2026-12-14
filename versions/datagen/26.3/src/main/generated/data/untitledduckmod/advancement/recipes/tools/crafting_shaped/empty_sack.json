@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "untitledduckmod:crafting_shaped/empty_duck_sack"
+        "recipes": "untitledduckmod:crafting_shaped/empty_sack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "untitledduckmod:crafting_shaped/empty_duck_sack"
+      "untitledduckmod:crafting_shaped/empty_sack"
     ]
   }
 }
