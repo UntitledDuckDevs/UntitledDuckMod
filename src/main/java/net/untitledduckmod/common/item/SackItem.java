@@ -38,6 +38,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -54,6 +55,7 @@ import net.untitledduckmod.common.init.ModEntityTypes;
 import net.untitledduckmod.common.init.ModItems;
 import net.untitledduckmod.common.init.ModSoundEvents;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class SackItem extends Item {
@@ -84,6 +86,15 @@ public class SackItem extends Item {
     public SackItem(Properties properties, Type type) {
         super(properties);
         this.type = type;
+    }
+
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        CompoundTag itemData = sackData(stack);
+        if (itemData.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new SackTooltipComponent(type, itemData, getName(stack).getString()));
     }
 
     @Override
@@ -198,25 +209,22 @@ public class SackItem extends Item {
             entityData.putString("id", entityType);
         }
 
+        Optional<Entity> optional;
         //? if >= 1.21.11 {
-        var errorReporter = new ProblemReporter.ScopedCollector(() -> entityType, WaterfowlEntity.LOGGER);
-        var nbtReadView = TagValueInput.create(errorReporter, world.registryAccess(), entityData);
-        //? if >= 26.2 {
-        var optional = EntityType.create(nbtReadView, world, new EntitySpawnRequest(EntitySpawnReason.BUCKET, false));
+        try (var errorReporter = new ProblemReporter.ScopedCollector(() -> entityType, WaterfowlEntity.LOGGER)) {
+            var nbtReadView = TagValueInput.create(errorReporter, world.registryAccess(), entityData);
+            //? if >= 26.2 {
+            optional = EntityType.create(nbtReadView, world, new EntitySpawnRequest(EntitySpawnReason.BUCKET, false));
+            //?} else {
+            /*optional = EntityType.create(nbtReadView, world, EntitySpawnReason.BUCKET);
+            *///?}
+        }
         //?} else {
-        /*var optional = EntityType.create(nbtReadView, world, EntitySpawnReason.BUCKET);
-        *///?}
-        //?} else {
-        /*var optional = EntityType.create(entityData, world);
+        /*optional = EntityType.create(entityData, world);
         *///?}
 
         if (optional.isPresent() && type.entityClass.isInstance(optional.get())) {
             WaterfowlEntity waterfowl = (WaterfowlEntity) optional.get();
-            //? if >= 1.21.11 {
-            waterfowl.readAdditionalSaveData(nbtReadView);
-            //?} else {
-            /*waterfowl.readAdditionalSaveData(entityData);
-            *///?}
             waterfowl.setFromSack(true);
             //? if >= 1.21.11 {
             waterfowl.snapTo(
