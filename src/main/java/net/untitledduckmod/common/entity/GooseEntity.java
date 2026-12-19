@@ -302,7 +302,9 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
         this.goalSelector.addGoal(4, new StealItemGoal(this));
 
         this.goalSelector.addGoal(5, new PickupFoodGoal(this));
-        this.goalSelector.addGoal(5, new SpearUseGoal(this, 2.0D,2.0D, 10.0F, 2.0F));
+        //? if >= 1.21.11 {
+        this.goalSelector.addGoal(5, new GooseChargeGoal(this, 2.0D, 10.0D, 2.5D));
+        //?}
         this.goalSelector.addGoal(6, new GooseMeleeAttackGoal(this, 1.5D, true));
 
         //? if >= 1.21.1 {
@@ -324,6 +326,7 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
         this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
         this.targetSelector.addGoal(3, new GooseRevengeGoal(this).setAlertOthers());
+        this.targetSelector.addGoal(4, new DefendSelfTargetGoal(this, 12.0D));
     }
 
     //? if < 26.1.2 {
@@ -1050,13 +1053,11 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
 
         @Override
         public boolean canUse() {
-            return !goose.isBaby() && (
-                    //? if >= 1.21.11 {
-                    !goose.getMainHandItem().has(DataComponents.KINETIC_WEAPON)
-                    //?} else {
-                    /*!isWeapon(goose.getMainHandItem())
-                    *///?}
-            ) && super.canUse();
+            //? if >= 1.21.11 {
+            return !goose.isBaby() && !goose.getMainHandItem().has(DataComponents.KINETIC_WEAPON) && super.canUse();
+            //?} else {
+            /*return !goose.isBaby() && !goose.isInWater() && super.canUse();
+            *///?}
         }
 
         //? if >= 1.21.1 {
@@ -1157,6 +1158,77 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
         }
     }
 
+    static class DefendSelfTargetGoal extends Goal {
+        private final GooseEntity goose;
+        private final double range;
+        private @Nullable Mob nextTarget;
+        private int scanCooldown;
+
+        public DefendSelfTargetGoal(GooseEntity goose, double range) {
+            this.goose = goose;
+            this.range = range;
+            this.setFlags(EnumSet.of(Flag.TARGET));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity currentTarget = this.goose.getTarget();
+            if (this.goose.isBaby() || this.goose.isOrderedToSit()
+                    || (currentTarget != null && currentTarget.isAlive())) {
+                return false;
+            }
+            if (--this.scanCooldown > 0) {
+                return false;
+            }
+            this.scanCooldown = 5;
+
+            List<Mob> attackers = this.goose.level().getEntitiesOfClass(
+                    Mob.class,
+                    this.goose.getBoundingBox().inflate(this.range, 4.0D, this.range),
+                    mob -> mob != this.goose && mob.isAlive() && this.isTargetingUs(mob) && this.goose.canAttack(mob)
+            );
+            if (attackers.isEmpty()) {
+                return false;
+            }
+
+            Mob closest = null;
+            double bestDistSq = Double.MAX_VALUE;
+            for (Mob mob : attackers) {
+                double distSq = this.goose.distanceToSqr(mob);
+                if (distSq < bestDistSq) {
+                    bestDistSq = distSq;
+                    closest = mob;
+                }
+            }
+            this.nextTarget = closest;
+            return this.nextTarget != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.goose.getTarget();
+            return target != null && target.isAlive();
+        }
+
+        @Override
+        public void start() {
+            this.goose.setTarget(this.nextTarget);
+            this.scanCooldown = 0;
+            super.start();
+        }
+
+        @Override
+        public void stop() {
+            this.nextTarget = null;
+            super.stop();
+        }
+
+        private boolean isTargetingUs(Mob mob) {
+            LivingEntity mobTarget = mob.getTarget();
+            return mobTarget == this.goose || (this.goose.isTame() && mobTarget != null && mobTarget == this.goose.getOwner());
+        }
+    }
+
     static class StealItemGoal extends Goal {
         private static final double SPEED = 1.3D;
         private final GooseEntity goose;
@@ -1238,171 +1310,214 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
         }
     }
 
-    static class SpearUseGoal extends Goal {
-        static final int MIN_REPOSITION_DISTANCE = 6;
-        static final int MAX_REPOSITION_DISTANCE = 7;
-        static final int MIN_COOLDOWN_DISTANCE = 9;
-        static final int MAX_COOLDOWN_DISTANCE = 11;
-        private static final double MAX_FLEEING_TIME = reducedTickDelay(100);
-        private final GooseEntity mob;
-        private @Nullable SpearUseState state;
-        private final double speedModifierWhenCharging;
-        private final double speedModifierWhenRepositioning;
-        private final float approachDistanceSq;
-        private final float targetInRangeRadiusSq;
+    //? if >= 1.21.11 {
+    static class GooseChargeGoal extends Goal {
+        private enum Phase {
+            APPROACH,
+            CHARGE,
+            RETREAT
+        }
 
-        public SpearUseGoal(GooseEntity mob, double speedModifierWhenCharging, double speedModifierWhenRepositioning, float approachDistance, float targetInRangeRadius) {
-            this.mob = mob;
-            this.speedModifierWhenCharging = speedModifierWhenCharging;
-            this.speedModifierWhenRepositioning = speedModifierWhenRepositioning;
-            this.approachDistanceSq = approachDistance * approachDistance;
-            this.targetInRangeRadiusSq = targetInRangeRadius * targetInRangeRadius;
+        private static final long KILL_RETREAT_WINDOW_TICKS = 100L;
+        private final GooseEntity goose;
+        private final double chargeSpeed;
+        private final double startRangeSq;
+        private final double passRangeSq;
+
+        private Phase phase = Phase.APPROACH;
+        private int holdTicks;
+        private int retreatTicks;
+        private int repathCooldown;
+        private @Nullable Vec3 retreatPos;
+        private @Nullable LivingEntity lastTarget;
+        private long lastTargetDeathTick;
+
+        public GooseChargeGoal(GooseEntity goose, double chargeSpeed, double startRange, double passRange) {
+            this.goose = goose;
+            this.chargeSpeed = chargeSpeed;
+            this.startRangeSq = startRange * startRange;
+            this.passRangeSq = passRange * passRange;
             this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
+        @Override
         public boolean canUse() {
-            return this.ableToAttack() && !this.mob.isUsingItem();
+            return this.hasValidTargetAndWeapon() && !this.goose.isUsingItem();
         }
 
-        private boolean ableToAttack() {
-            return this.mob.getTarget() != null && (
-                    //? if >= 1.21.11 {
-                    this.mob.getMainHandItem().has(DataComponents.KINETIC_WEAPON)
-                    //?} else {
-                    /*isWeapon(this.mob.getMainHandItem())
-                    *///?}
-            );
-        }
-
-        private int getKineticWeaponUseDuration() {
-            //? if >= 1.21.11 {
-            int durationTicks = Optional.ofNullable(this.mob.getMainHandItem().get(DataComponents.KINETIC_WEAPON)).map(KineticWeapon::computeDamageUseDuration).orElse(0);
-            //?} else {
-            /*int durationTicks = 0;
-            *///?}
-            return reducedTickDelay(durationTicks);
-        }
-
+        @Override
         public boolean canContinueToUse() {
-            return this.state != null && !this.state.done && this.ableToAttack();
+            return this.hasValidTargetAndWeapon() && (this.phase != Phase.APPROACH || this.canUse());
         }
 
+        private boolean hasValidTargetAndWeapon() {
+            LivingEntity target = this.goose.getTarget();
+            return target != null
+                    && target.isAlive()
+                    && this.goose.getMainHandItem().has(DataComponents.KINETIC_WEAPON);
+        }
+
+        @Override
         public void start() {
-            super.start();
-            this.mob.setAggressive(true);
-            this.state = new SpearUseState();
+            this.holdTicks = 0;
+            this.repathCooldown = 0;
+            this.retreatPos = null;
+            this.goose.setAggressive(true);
+
+            LivingEntity target = this.goose.getTarget();
+            boolean previousTargetDied = this.lastTarget != null && !this.lastTarget.isAlive()
+                    && this.goose.level().getGameTime() - this.lastTargetDeathTick <= KILL_RETREAT_WINDOW_TICKS;
+            this.lastTarget = target;
+            if (target != null && (previousTargetDied || this.goose.distanceToSqr(target) < 49.0D)) {
+                this.enterRetreat(target);
+            } else {
+                this.phase = Phase.APPROACH;
+                this.retreatTicks = 0;
+            }
         }
 
+        @Override
         public void stop() {
-            super.stop();
-            this.mob.getNavigation().stop();
-            this.mob.setAggressive(false);
-            this.state = null;
-            this.mob.stopUsingItem();
+            if (this.lastTarget != null && !this.lastTarget.isAlive()) {
+                this.lastTargetDeathTick = this.goose.level().getGameTime();
+            }
+            this.goose.getNavigation().stop();
+            this.goose.stopUsingItem();
+            this.goose.setAggressive(false);
+            this.retreatPos = null;
+            this.phase = Phase.APPROACH;
         }
 
+        @Override
         public void tick() {
-            if (this.state != null) {
-                LivingEntity target = this.mob.getTarget();
-                double targetDistSqr = this.mob.distanceToSqr(target.getX(), target.getY(), target.getZ());
-                Entity mount = this.mob.getRootVehicle();
-                float speedModifier = 1.0F;
-                if (mount instanceof Mob) {
-                    Mob vehicleMob = (Mob) mount;
-                    //? if >= 1.21.11 {
-                    speedModifier = vehicleMob.chargeSpeedModifier();
-                    //?} else {
-                    /*speedModifier = vehicleMob.getSpeed();
-                    *///?}
+            LivingEntity target = this.goose.getTarget();
+            if (target == null) {
+                return;
+            }
+
+            if (target != this.lastTarget) {
+                boolean previousTargetDied = this.lastTarget != null && !this.lastTarget.isAlive();
+                this.lastTarget = target;
+                if (previousTargetDied || this.goose.distanceToSqr(target) < 49.0D) {
+                    this.enterRetreat(target);
+                    return;
                 }
+                this.goose.stopUsingItem();
+                this.goose.getNavigation().stop();
+                this.phase = Phase.APPROACH;
+                this.holdTicks = 0;
+                this.retreatTicks = 0;
+                this.repathCooldown = 0;
+                this.retreatPos = null;
+            }
 
-                int mountDistance = this.mob.isPassenger() ? 2 : 0;
-                this.mob.lookAt(target, 30.0F, 30.0F);
-                this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-                if (this.state.notEngagedYet()) {
-                    if (targetDistSqr > (double) this.approachDistanceSq) {
-                        this.mob.getNavigation().moveTo(target, (double) speedModifier * this.speedModifierWhenRepositioning);
-                        return;
-                    }
+            this.goose.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            double distSq = this.goose.distanceToSqr(target);
 
-                    this.state.startEngagement(this.getKineticWeaponUseDuration());
-                    this.mob.startUsingItem(InteractionHand.MAIN_HAND);
-                }
-
-                if (this.state.tickAndCheckEngagement()) {
-                    this.mob.stopUsingItem();
-                    double distance = Math.sqrt(targetDistSqr);
-                    //? if >= 1.21.11 {
-                this.state.awayPos = LandRandomPos.getPosAway(this.mob, Math.max(0.0F, (double) (9 + mountDistance) - distance), Math.max(1.0F, (double) (11 + mountDistance) - distance), 7, target.position());
-                //?} else {
-                /*this.state.awayPos = LandRandomPos.getPosAway(this.mob, (int) Math.max(0.0F, (double) (9 + mountDistance) - distance), (int) Math.max(1.0F, (double) (11 + mountDistance) - distance), target.position());
-                *///?}
-                    this.state.fleeingTime = 1;
-                }
-
-                if (!this.state.tickAndCheckFleeing()) {
-                    if (this.state.awayPos != null) {
-                        this.mob.getNavigation().moveTo(this.state.awayPos.x, this.state.awayPos.y, this.state.awayPos.z, (double) speedModifier * this.speedModifierWhenRepositioning);
-                        if (this.mob.getNavigation().isDone()) {
-                            if (this.state.fleeingTime > 0) {
-                                this.state.done = true;
-                                return;
-                            }
-
-                            this.state.awayPos = null;
-                        }
+            switch (this.phase) {
+                case APPROACH -> {
+                    if (distSq > this.startRangeSq) {
+                        this.pathTo(target, this.chargeSpeed);
                     } else {
-                        this.mob.getNavigation().moveTo(target, (double) speedModifier * this.speedModifierWhenCharging);
-                        if (targetDistSqr < (double) this.targetInRangeRadiusSq || this.mob.getNavigation().isDone()) {
-                            double distance = Math.sqrt(targetDistSqr);
-                            //? if >= 1.21.11 {
-                this.state.awayPos = LandRandomPos.getPosAway(this.mob, (double) (6 + mountDistance) - distance, (double) (7 + mountDistance) - distance, 7, target.position());
-                //?} else {
-                /*this.state.awayPos = LandRandomPos.getPosAway(this.mob, (int) ((double) (6 + mountDistance) - distance), (int) ((double) (7 + mountDistance) - distance), target.position());
-                *///?}
+                        KineticWeapon weapon = this.goose.getMainHandItem().get(DataComponents.KINETIC_WEAPON);
+                        if (weapon == null) {
+                            return;
                         }
+                        this.holdTicks = reducedTickDelay(weapon.computeDamageUseDuration());
+                        this.goose.startUsingItem(InteractionHand.MAIN_HAND);
+                        this.phase = Phase.CHARGE;
+                    }
+                }
+                case CHARGE -> {
+                    this.pathTo(target, this.chargeSpeed);
+                    if (--this.holdTicks <= 0 || distSq <= this.passRangeSq || !this.goose.isUsingItem()) {
+                        this.enterRetreat(target);
+                    }
+                }
+                case RETREAT -> {
+                    if (this.retreatPos != null) {
+                        this.pathTo(this.retreatPos, this.chargeSpeed * 1.15D);
+                    }
+                    boolean reachedSpot = this.retreatPos != null
+                            && this.goose.position().distanceToSqr(this.retreatPos) < 2.25D;
+                    if (--this.retreatTicks <= 0 || reachedSpot) {
+                        this.retreatPos = null;
+                        this.repathCooldown = 0;
+                        this.phase = Phase.APPROACH;
                     }
                 }
             }
         }
 
-        public static class SpearUseState {
-            private int engageTime = -1;
-            private int fleeingTime = -1;
-            private @org.jspecify.annotations.Nullable Vec3 awayPos;
-            private boolean done = false;
+        private void enterRetreat(LivingEntity target) {
+            this.goose.stopUsingItem();
+            this.goose.getNavigation().stop();
+            Vec3 away = this.findAwayDirection(target);
+            this.retreatPos = this.findRetreatSpot(away, target);
+            this.repathCooldown = 0;
+            this.phase = Phase.RETREAT;
 
-            public boolean notEngagedYet() {
-                return this.engageTime < 0;
+            if (this.retreatPos == null) {
+                this.retreatTicks = reducedTickDelay(12);
+                Vec3 velocity = this.goose.getDeltaMovement();
+                this.goose.setDeltaMovement(velocity.add(away.x * 0.35D, 0.15D, away.z * 0.35D));
+            } else {
+                this.retreatTicks = reducedTickDelay(40);
             }
+        }
 
-            public void startEngagement(int spearDownTime) {
-                this.engageTime = spearDownTime;
+        private void pathTo(Entity target, double speed) {
+            if (--this.repathCooldown <= 0 || this.goose.getNavigation().isDone()) {
+                this.goose.getNavigation().moveTo(target, speed);
+                this.repathCooldown = 5;
             }
+        }
 
-            public boolean tickAndCheckEngagement() {
-                if (this.engageTime > 0) {
-                    --this.engageTime;
-                    if (this.engageTime == 0) {
-                        return true;
-                    }
-                }
-
-                return false;
+        private void pathTo(Vec3 pos, double speed) {
+            if (--this.repathCooldown <= 0 || this.goose.getNavigation().isDone()) {
+                this.goose.getNavigation().moveTo(pos.x, pos.y, pos.z, speed);
+                this.repathCooldown = 5;
             }
+        }
 
-            public boolean tickAndCheckFleeing() {
-                if (this.fleeingTime > 0) {
-                    ++this.fleeingTime;
-                    if ((double) this.fleeingTime > MAX_FLEEING_TIME) {
-                        this.done = true;
-                        return true;
-                    }
-                }
-
-                return false;
+        private Vec3 findAwayDirection(LivingEntity primaryTarget) {
+            Vec3 goosePos = this.goose.position();
+            Vec3 awaySum = Vec3.ZERO;
+            List<LivingEntity> threats = this.goose.level().getEntitiesOfClass(
+                    LivingEntity.class,
+                    this.goose.getBoundingBox().inflate(10.0D, 4.0D, 10.0D),
+                    entity -> entity != this.goose && entity.isAlive() && this.isThreat(entity, primaryTarget)
+            );
+            for (LivingEntity threat : threats) {
+                Vec3 diff = goosePos.subtract(threat.position());
+                double distSq = Math.max(diff.lengthSqr(), 0.25D);
+                awaySum = awaySum.add(diff.scale(1.0D / distSq));
             }
+            if (awaySum.lengthSqr() > 1.0E-4D) {
+                return awaySum.normalize();
+            }
+            Vec3 direction = goosePos.subtract(primaryTarget.position());
+            return direction.lengthSqr() > 1.0E-4D ? direction.normalize() : Vec3.ZERO;
+        }
+
+        private boolean isThreat(LivingEntity entity, LivingEntity primaryTarget) {
+            if (entity == primaryTarget) {
+                return true;
+            }
+            if (entity instanceof Mob mob) {
+                LivingEntity mobTarget = mob.getTarget();
+                return mobTarget == this.goose || (this.goose.isTame() && mobTarget != null && mobTarget == this.goose.getOwner());
+            }
+            return false;
+        }
+
+        private @Nullable Vec3 findRetreatSpot(Vec3 away, LivingEntity target) {
+            Vec3 threatCenter = away.lengthSqr() > 0.0D
+                    ? this.goose.position().subtract(away.scale(4.0D))
+                    : target.position();
+            return LandRandomPos.getPosAway(this.goose, 6.0D, 10.0D, 5, threatCenter);
         }
     }
+    //?}
 
 }
