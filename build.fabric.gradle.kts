@@ -1,3 +1,8 @@
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
 plugins {
 	id("mod-platform")
 	id("dev.kikugie.loom-back-compat")
@@ -65,6 +70,35 @@ fabricApi {
 	configureDataGeneration {
 		outputDirectory = file("${rootDir}/versions/datagen/${sc.current.version}/src/main/generated")
 		client = true
+	}
+}
+
+tasks.withType<Jar>().configureEach {
+	exclude("net/untitledduckmod/platform/fabric/datagen/**")
+}
+
+tasks.named<Jar>("jar") {
+	doLast {
+		val jarFile = archiveFile.get().asFile
+		if (!jarFile.exists()) return@doLast
+		val tmp = File(jarFile.parentFile, jarFile.name + ".tmp")
+		ZipFile(jarFile).use { zip ->
+			ZipOutputStream(tmp.outputStream()).use { out ->
+				for (entry in zip.entries()) {
+					val bytes = zip.getInputStream(entry).readBytes()
+					val data = if (entry.name == "fabric.mod.json") {
+						String(bytes, Charsets.UTF_8)
+							.replace(Regex(""",\s*"fabric-datagen"\s*:\s*\[[^\]]*\]"""), "")
+							.toByteArray(Charsets.UTF_8)
+					} else bytes
+					out.putNextEntry(ZipEntry(entry.name))
+					out.write(data)
+					out.closeEntry()
+				}
+			}
+		}
+		tmp.copyTo(jarFile, overwrite = true)
+		tmp.delete()
 	}
 }
 
