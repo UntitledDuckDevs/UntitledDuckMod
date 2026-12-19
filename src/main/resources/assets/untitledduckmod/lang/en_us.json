@@ -20,6 +20,8 @@
   "item.untitledduckmod.empty_sack": "Empty Sack",
   "item.untitledduckmod.duck_sack.named": "Duck Sack with %s",
   "item.untitledduckmod.duck_whistle": "Duck Whistle",
+  "item.untitledduckmod.duck_whistle.tooltip.1": "Right-click: make nearby ducks dance.",
+  "item.untitledduckmod.duck_whistle.tooltip.2": "Sneak + right-click: sit or stand.",
   "untitledduckmod.subtitle.duck_whistle": "Duck whistle blows",
 
   "untitledduckmod.subtitle.goose_honk": "Goose honks",
@@ -31,6 +33,8 @@
   "item.untitledduckmod.cooked_goose": "Cooked Goose",
   "item.untitledduckmod.goose_foot": "Goose Foot",
   "item.untitledduckmod.goose_whistle": "Goose Whistle",
+  "item.untitledduckmod.goose_whistle.tooltip.1": "Right-click a mob: nearby geese attack it.",
+  "item.untitledduckmod.goose_whistle.tooltip.2": "Right-click without a target: sit or stand.",
   "untitledduckmod.subtitle.goose_whistle": "Goose whistle blows",
   "untitledduckmod.subtitle.goose_lay_egg": "Goose egg plops",
   "untitledduckmod.subtitle.goose_death": "Goose dies",

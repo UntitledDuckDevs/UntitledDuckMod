@@ -383,8 +383,8 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new EatGoal(this));
         this.goalSelector.addGoal(3, new SitWhenOrderedToGoal(this));
-        this.goalSelector.addGoal(4, new WhistleRecallGoal(this, 1.65D));
-        this.goalSelector.addGoal(5, new WhistleDanceGoal(this));
+        this.goalSelector.addGoal(3, new WhistleRecallGoal(this, 1.65D));
+        this.goalSelector.addGoal(4, new WhistleDanceGoal(this));
         //? if >= 1.21.1 {
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.0D, getBreedingIngredient().or(getFoodIngredient()).or(getTamingIngredient()), false));
         //?} else {
@@ -412,6 +412,9 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
         super.aiStep();
 
         if (!this.level().isClientSide()) {
+            if (this.whistleDanceTicks > 0) {
+                this.whistleDanceTicks--;
+            }
             // Stop dancing under certain conditions
             if (this.isDancing() && this.shouldStopDancing() && (this.tickCount % 20 == 0 || this.whistleDanceTicks == 0)) {
                 this.setDancing(false);
@@ -945,11 +948,6 @@ public class DuckEntity extends WaterfowlEntity implements VibrationSystem, Anim
         public void start() {
             duck.getNavigation().stop();
             duck.setDancing(true);
-        }
-
-        @Override
-        public void tick() {
-            duck.whistleDanceTicks--;
         }
 
         @Override

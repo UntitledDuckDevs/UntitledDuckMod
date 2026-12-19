@@ -694,6 +694,18 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         this.whistleRespondDelayTicks = 0;
     }
 
+    public void toggleWhistleSit(Player owner) {
+        if (!this.isTame() || !this.isOwnedBy(owner)) {
+            return;
+        }
+        this.setOrderedToSit(!this.isOrderedToSit());
+        this.jumping = false;
+        this.navigation.stop();
+        this.setTarget(null);
+        stopWhistleRecall();
+        clearWhistleResponse();
+    }
+
     protected void playWhistleResponseSound() {
         this.playAmbientSound();
     }

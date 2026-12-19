@@ -40,7 +40,6 @@ public class WhistleRecallGoal extends Goal {
     @Override
     public void stop() {
         waterfowl.getNavigation().stop();
-        waterfowl.stopWhistleRecall();
     }
 
     @Override

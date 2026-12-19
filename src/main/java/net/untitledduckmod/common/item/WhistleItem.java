@@ -1,5 +1,6 @@
 package net.untitledduckmod.common.item;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +19,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+//? if >= 1.21.11 {
+import net.minecraft.world.item.component.TooltipDisplay;
+//?}
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -32,6 +37,7 @@ import net.untitledduckmod.common.platform.Services;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class WhistleItem extends Item {
@@ -76,9 +82,15 @@ public class WhistleItem extends Item {
             AABB area = user.getBoundingBox().inflate(Services.CONFIG.whistleRadius());
             if (type == Type.DUCK) {
                 List<DuckEntity> ducks = serverWorld.getEntitiesOfClass(DuckEntity.class, area, Entity::isAlive);
-                for (DuckEntity duck : ducks) {
-                    int delay = 2 + world.getRandom().nextInt(9);
-                    duck.onWhistleCommand(user, delay);
+                if (user.isShiftKeyDown()) {
+                    for (DuckEntity duck : ducks) {
+                        duck.toggleWhistleSit(user);
+                    }
+                } else {
+                    for (DuckEntity duck : ducks) {
+                        int delay = 2 + world.getRandom().nextInt(9);
+                        duck.onWhistleCommand(user, delay);
+                    }
                 }
             } else {
                 LivingEntity focusTarget = findFocusTarget(serverWorld, user);
@@ -95,6 +107,27 @@ public class WhistleItem extends Item {
         //?} else {
         /*return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
         *///?}
+    }
+
+    @Override
+    //? if >= 1.21.11 {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> adder, TooltipFlag flag) {
+        appendTooltip(adder);
+    }
+    //?} elif >= 1.21.1 {
+    /*public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        appendTooltip(lines::add);
+    }
+    *///?} else {
+    /*public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
+        appendTooltip(lines::add);
+    }
+    *///?}
+
+    private void appendTooltip(Consumer<Component> adder) {
+        String id = getDescriptionId() + ".tooltip.";
+        adder.accept(Component.translatable(id + "1"));
+        adder.accept(Component.translatable(id + "2"));
     }
 
     private static @Nullable LivingEntity findFocusTarget(ServerLevel world, Player player) {

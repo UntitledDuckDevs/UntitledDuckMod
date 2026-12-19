@@ -20,6 +20,8 @@
   "item.untitledduckmod.empty_sack": "空袋",
   "item.untitledduckmod.duck_sack.named": "装有%s的鸭袋",
   "item.untitledduckmod.duck_whistle": "鸭哨",
+  "item.untitledduckmod.duck_whistle.tooltip.1": "右击：使鸭群起舞",
+  "item.untitledduckmod.duck_whistle.tooltip.2": "潜行并右击：使鸭群坐下或起身",
   "untitledduckmod.subtitle.duck_whistle": "鸭哨：吹响",
 
   "untitledduckmod.subtitle.goose_honk": "鹅：叫声",
@@ -31,6 +33,8 @@
   "item.untitledduckmod.cooked_goose": "熟鹅肉",
   "item.untitledduckmod.goose_foot": "鹅掌",
   "item.untitledduckmod.goose_whistle": "鹅哨",
+  "item.untitledduckmod.goose_whistle.tooltip.1": "对准生物右击：使鹅群攻击该目标",
+  "item.untitledduckmod.goose_whistle.tooltip.2": "未对准生物时右击：使鹅群坐下或起身",
   "untitledduckmod.subtitle.goose_whistle": "鹅哨：吹响",
   "untitledduckmod.subtitle.goose_lay_egg": "鹅：下蛋",
   "untitledduckmod.subtitle.goose_death": "鹅：死亡",

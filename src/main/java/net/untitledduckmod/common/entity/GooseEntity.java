@@ -295,7 +295,7 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
 
         this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new SitWhenOrderedToGoal(this));
-        this.goalSelector.addGoal(5, new WhistleRecallGoal(this, 1.65D));
+        this.goalSelector.addGoal(3, new WhistleRecallGoal(this, 1.65D));
 
         this.goalSelector.addGoal(4, new EatGoal(this));
 
@@ -523,15 +523,15 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
             gooseEntity.setBabyScale(getRandomBabyScale());
             if (this.isTame()) {
                 //? if >= 1.21.11 {
-        goose.setOwnerReference(this.getOwnerReference());
-        //?} else {
-        /*goose.setOwnerUUID(this.getOwnerUUID());
-        *///?}
+                gooseEntity.setOwnerReference(this.getOwnerReference());
+                //?} else {
+                /*gooseEntity.setOwnerUUID(this.getOwnerUUID());
+                *///?}
                 //? if >= 1.21.1 {
-        goose.setTame(true, true);
-        //?} else {
-        /*goose.setTame(true);
-        *///?}
+                gooseEntity.setTame(true, true);
+                //?} else {
+                /*gooseEntity.setTame(true);
+                *///?}
             }
         }
         return gooseEntity;
@@ -651,14 +651,7 @@ public class GooseEntity extends WaterfowlEntity implements NeutralMob, Animatio
 
     public void onWhistleCommand(Player owner, @Nullable LivingEntity focusTarget, int responseDelayTicks) {
         if (focusTarget == null) {
-            if (this.isTame() && this.isOwnedBy(owner)) {
-                this.setOrderedToSit(!this.isOrderedToSit());
-                this.jumping = false;
-                this.navigation.stop();
-                this.setTarget(null);
-                stopWhistleRecall();
-                clearWhistleResponse();
-            }
+            this.toggleWhistleSit(owner);
             return;
         }
 
