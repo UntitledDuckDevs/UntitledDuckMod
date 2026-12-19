@@ -34,6 +34,7 @@ public class ModItems {
     // Goose
     public static Supplier<Item> GOOSE_SPAWN_EGG;
     public static Supplier<Item> GOOSE_EGG;
+    public static Supplier<Item> GOOSE_FEATHER;
     public static Supplier<Item> RAW_GOOSE;
     public static Supplier<Item> COOKED_GOOSE;
     public static Supplier<Item> GOOSE_FOOT;
@@ -53,6 +54,7 @@ public class ModItems {
         DUCK_SACK = registerItem("duck_sack", properties -> new SackItem(properties, SackItem.Type.DUCK), Item.Properties::new);
         DUCK_WHISTLE = registerItem("duck_whistle", properties -> new WhistleItem(properties, WhistleItem.Type.DUCK), () -> new Item.Properties().stacksTo(1));
         GOOSE_EGG = registerItem("goose_egg", (Properties) -> new WaterfowlEggItem(Properties, ModEntityTypes::getGooseEgg, ModEntityTypes::getGoose), ModItems::eggProperties);
+        GOOSE_FEATHER = registerItem("goose_feather", Item::new, Item.Properties::new);
         GOOSE_FOOT = registerItem("goose_foot", Item::new, Item.Properties::new);
         GOOSE_SACK = registerItem("goose_sack", properties -> new SackItem(properties, SackItem.Type.GOOSE), Item.Properties::new);
         GOOSE_WHISTLE = registerItem("goose_whistle", properties -> new WhistleItem(properties, WhistleItem.Type.GOOSE), () -> new Item.Properties().stacksTo(1));

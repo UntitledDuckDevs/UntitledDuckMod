@@ -64,6 +64,7 @@ public class FabricRegistryHelper implements IRegistryHelper {
             content.insertAfter(Items.BLUE_EGG, ModItems.DUCK_EGG.get());
             content.insertAfter(Items.BLUE_EGG, ModItems.GOOSE_EGG.get());
             content.accept(ModItems.DUCK_FEATHER.get());
+            content.accept(ModItems.GOOSE_FEATHER.get());
             content.accept(ModItems.GOOSE_FOOT.get());
         });
         //?} else {
@@ -71,6 +72,7 @@ public class FabricRegistryHelper implements IRegistryHelper {
             content.accept(ModItems.DUCK_EGG.get());
             content.accept(ModItems.GOOSE_EGG.get());
             content.accept(ModItems.DUCK_FEATHER.get());
+            content.accept(ModItems.GOOSE_FEATHER.get());
             content.accept(ModItems.GOOSE_FOOT.get());
         });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(content -> {

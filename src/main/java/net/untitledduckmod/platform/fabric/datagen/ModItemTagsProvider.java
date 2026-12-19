@@ -40,10 +40,10 @@ public class ModItemTagsProvider extends FabricTagsProvider.ItemTagsProvider {
         addTags(ModTags.ItemTags.GOOSE_FOOD, ModTags.ItemTags.GOOSE_BREEDING_FOOD, ModTags.ItemTags.GOOSE_TAMING_FOOD);
         addItems(cTag("eggs"), ModItems.DUCK_EGG.get(), ModItems.GOOSE_EGG.get());
         addItems(minecraftTag("eggs"), ModItems.DUCK_EGG.get(), ModItems.GOOSE_EGG.get());
-        addItems(ModTags.ItemTags.FEATHERS, ModItems.DUCK_FEATHER.get());
+        addItems(ModTags.ItemTags.FEATHERS, ModItems.DUCK_FEATHER.get(), ModItems.GOOSE_FEATHER.get());
         addItems(cTag("foods"), ModItems.RAW_DUCK.get(), ModItems.RAW_GOOSE.get());
-        addItems(cTag("foods/raw_meat"), ModItems.RAW_DUCK.get(), ModItems.RAW_GOOSE.get());
-        addItems(cTag("foods/cooked_meat"), ModItems.COOKED_DUCK.get(), ModItems.COOKED_GOOSE.get());
+        addItems(ModTags.ItemTags.RAW_MEAT, ModItems.RAW_DUCK.get(), ModItems.RAW_GOOSE.get());
+        addItems(ModTags.ItemTags.COOKED_MEAT, ModItems.COOKED_DUCK.get(), ModItems.COOKED_GOOSE.get());
         addItems(minecraftTag("meat"), ModItems.RAW_DUCK.get(), ModItems.RAW_GOOSE.get(), ModItems.COOKED_DUCK.get(), ModItems.COOKED_GOOSE.get());
     }
 

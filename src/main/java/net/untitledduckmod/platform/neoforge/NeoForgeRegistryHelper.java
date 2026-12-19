@@ -80,6 +80,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
                 event.accept(ModItems.GOOSE_EGG.get());
                 //?}
                 event.accept(ModItems.DUCK_FEATHER.get());
+                event.accept(ModItems.GOOSE_FEATHER.get());
                 event.accept(ModItems.GOOSE_FOOT.get());
             } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
                 event.accept(ModItems.DUCK_EGG.get());

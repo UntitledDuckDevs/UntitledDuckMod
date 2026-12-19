@@ -61,6 +61,7 @@ public class ForgeRegistryHelper implements IRegistryHelper {
                 event.accept(ModItems.DUCK_EGG);
                 event.accept(ModItems.GOOSE_EGG);
                 event.accept(ModItems.DUCK_FEATHER);
+                event.accept(ModItems.GOOSE_FEATHER);
                 event.accept(ModItems.GOOSE_FOOT);
             } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
                 event.accept(ModItems.DUCK_EGG);

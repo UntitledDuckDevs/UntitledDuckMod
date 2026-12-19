@@ -127,6 +127,11 @@ public class ModEntityLootProvider extends FabricEntityLootSubProvider {
                         .add(footEntry))
                 .withPool(LootPool.lootPool()
                         .setRolls(constant(1))
+                        .add(LootItem.lootTableItem(ModItems.GOOSE_FEATHER.get())
+                                .apply(SetItemCountFunction.setCount(uniform(0, 2)))
+                                .apply(looting(0.0F, 1.0F))))
+                .withPool(LootPool.lootPool()
+                        .setRolls(constant(1))
                         .add(cookedDrop(ModItems.RAW_GOOSE.get())));
     }
 
