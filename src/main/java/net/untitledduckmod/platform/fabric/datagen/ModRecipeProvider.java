@@ -150,22 +150,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .define('L', Items.LEATHER)
                         .define('F', ModTags.ItemTags.FEATHERS),
                 "has_duck_feather", ModItems.DUCK_FEATHER.get(), "crafting_shaped/empty_sack", output, unlocker);
-        save(shaped(items, RecipeCategory.TOOLS, ModItems.DUCK_WHISTLE.get(), 1)
-                        .pattern(" F ")
-                        .pattern(" C ")
-                        .pattern(" S ")
-                        .define('F', ModItems.DUCK_FEATHER.get())
-                        .define('C', Items.COPPER_INGOT)
-                        .define('S', Items.STICK),
-                "has_duck_feather", ModItems.DUCK_FEATHER.get(), "crafting_shaped/duck_whistle", output, unlocker);
-        save(shaped(items, RecipeCategory.TOOLS, ModItems.GOOSE_WHISTLE.get(), 1)
-                        .pattern(" G ")
-                        .pattern(" C ")
-                        .pattern(" S ")
-                        .define('G', ModItems.GOOSE_FEATHER.get())
-                        .define('C', Items.COPPER_INGOT)
-                        .define('S', Items.STICK),
-                "has_goose_feather", ModItems.GOOSE_FEATHER.get(), "crafting_shaped/goose_whistle", output, unlocker);
+        save(shapeless(items, RecipeCategory.TOOLS, ModItems.DUCK_WHISTLE.get())
+                        .requires(ModItems.DUCK_FEATHER.get())
+                        .requires(Items.COPPER_INGOT)
+                        .requires(Items.STICK),
+                "has_duck_feather", ModItems.DUCK_FEATHER.get(), "crafting_shapeless/duck_whistle", output, unlocker);
+        save(shapeless(items, RecipeCategory.TOOLS, ModItems.GOOSE_WHISTLE.get())
+                        .requires(ModItems.GOOSE_FEATHER.get())
+                        .requires(Items.COPPER_INGOT)
+                        .requires(Items.STICK),
+                "has_goose_feather", ModItems.GOOSE_FEATHER.get(), "crafting_shapeless/goose_whistle", output, unlocker);
         save(shapeless(items, RecipeCategory.FOOD, Items.PUMPKIN_PIE)
                         .requires(Items.PUMPKIN)
                         .requires(Items.SUGAR)

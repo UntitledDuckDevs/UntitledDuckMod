@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "untitledduckmod:duck_feather",
+    "minecraft:copper_ingot",
+    "minecraft:stick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "untitledduckmod:duck_whistle"
+  }
+}
