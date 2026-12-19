@@ -12,9 +12,7 @@ import net.minecraft.world.InteractionResult;
 *///?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
@@ -163,10 +161,7 @@ public class WhistleItem extends Item {
     }
 
     private static boolean isCrosshairTarget(Player player, Entity entity) {
-        if (!(entity instanceof LivingEntity living) || !isValidCombatTarget(player, living)) {
-            return false;
-        }
-        return living instanceof Enemy || (living instanceof Mob mob && mob.getTarget() == player);
+        return entity instanceof LivingEntity living && isValidCombatTarget(player, living);
     }
 
     private static boolean isValidCombatTarget(Player player, LivingEntity target) {
