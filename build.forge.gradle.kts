@@ -65,6 +65,7 @@ sourceSets["main"].resources.srcDir("${rootDir}/versions/datagen/${sc.current.ve
 
 repositories {
 	mavenCentral()
+	strictMaven("https://maven.blamejared.com", "mezz.jei", "net.mezzdev.config") { name = "BlameJared" }
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 	strictMaven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/", "software.bernie.geckolib", "com.geckolib", "com.eliotlash.mclib") { name = "GeckoLib" }
 }
@@ -74,6 +75,7 @@ dependencies {
 	modImplementation("software.bernie.geckolib:geckolib-forge-${prop("deps.minecraft")}:${prop("deps.geckolib")}")
 	modCompileOnly("maven.modrinth:jade:${prop("deps.jade")}+forge")
 	modRuntimeOnly("maven.modrinth:jade:${prop("deps.jade")}+forge")
+	modRuntimeOnly("mezz.jei:jei-1.20.1-forge:${prop("deps.jei")}")
 	modCompileOnly("maven.modrinth:incubation:4.0.4")
 	modCompileOnly("maven.modrinth:blueprint:7.1.0")
 }

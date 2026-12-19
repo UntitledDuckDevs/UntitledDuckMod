@@ -46,6 +46,7 @@ platform {
 
 val geckolibGroup = if (sc.current.parsed >= "26.1.2") "com.geckolib" else "software.bernie.geckolib"
 val geckolibMinecraft = if (sc.properties.contains("deps.geckolib-minecraft")) prop("deps.geckolib-minecraft") else prop("deps.minecraft")
+val jeiMinecraft = if (sc.properties.contains("deps.jei-minecraft")) prop("deps.jei-minecraft") else prop("deps.minecraft")
 
 loom {
 	val devJvmArgs = propsList("mod", "dev_jvm_args") +
@@ -105,6 +106,7 @@ tasks.named<Jar>("jar") {
 
 repositories {
 	mavenCentral()
+	strictMaven("https://maven.blamejared.com", "mezz.jei", "net.mezzdev.config") { name = "BlameJared" }
 	strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 	strictMaven("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/", "software.bernie.geckolib", "com.geckolib", "com.eliotlash.mclib") { name = "GeckoLib" }
@@ -132,4 +134,7 @@ dependencies {
 	modLocalRuntime("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
 	modCompileOnly("maven.modrinth:jade:${prop("deps.jade")}+fabric")
 	modLocalRuntime("maven.modrinth:jade:${prop("deps.jade")}+fabric")
+	if (sc.properties.contains("deps.jei")) {
+		modLocalRuntime("mezz.jei:jei-$jeiMinecraft-fabric:${prop("deps.jei")}")
+	}
 }

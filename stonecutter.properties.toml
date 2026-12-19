@@ -49,6 +49,7 @@ deps.fabric-api = "0.92.9+1.20.1"
 deps.modmenu = "7.2.2"
 deps.geckolib = "4.8.4"
 deps.jade = "11.12.3"
+deps.jei = "15.49.0.194"
 
 [forge]
 
@@ -57,6 +58,7 @@ deps.minecraft = "1.20.1"
 deps.forge = "47.4.10"
 deps.geckolib = "4.8.4"
 deps.jade = "11.12.3"
+deps.jei = "15.49.0.194"
 
 [fabric."1.21.1"]
 deps.minecraft = "1.21.1"
@@ -64,12 +66,14 @@ deps.fabric-api = "0.116.4+1.21.1"
 deps.modmenu = "11.0.3"
 deps.geckolib = "4.7.6"
 deps.jade = "15.10.4"
+deps.jei = "19.39.0.372"
 
 [neoforge."1.21.1"]
 deps.minecraft = "1.21.1"
 deps.neoforge = "21.1.190"
 deps.geckolib = "4.7.6"
 deps.jade = "15.10.4"
+deps.jei = "19.39.0.372"
 
 [fabric."1.21.11"]
 deps.minecraft = "1.21.11"
@@ -78,12 +82,14 @@ deps.fabric-api = "0.141.3+1.21.11"
 deps.modmenu = "17.0.0-beta.1"
 deps.geckolib = "5.4.5"
 deps.jade = "21.0.1"
+deps.jei = "27.55.0.122"
 
 [neoforge."1.21.11"]
 deps.minecraft = "1.21.11"
 deps.neoforge = "21.11.48"
 deps.geckolib = "5.4.5"
 deps.jade = "21.0.1"
+deps.jei = "27.55.0.122"
 
 [fabric."26.4.1"]
 deps.minecraft = "26.4.1"
@@ -108,12 +114,14 @@ deps.fabric-loader = "0.19.5"
 deps.modmenu = "21.0.0-beta.1"
 deps.geckolib = "5.5.7"
 deps.jade = "26.3.1"
+deps.jei = "31.25.0.136"
 
 [neoforge."26.3"]
 deps.minecraft = "26.3"
 deps.neoforge = "26.3.0.119"
 deps.geckolib = "5.5.7"
 deps.jade = "26.3.1"
+deps.jei = "31.25.0.136"
 
 [fabric."26.2"]
 deps.minecraft = "26.2"
@@ -122,12 +130,14 @@ deps.fabric-loader = "0.19.3"
 deps.modmenu = "20.0.2"
 deps.geckolib = "5.5.8"
 deps.jade = "26.2.3"
+deps.jei = "30.48.0.244"
 
 [neoforge."26.2"]
 deps.minecraft = "26.2"
 deps.neoforge = "26.2.0.95"
 deps.geckolib = "5.5.8"
 deps.jade = "26.2.3"
+deps.jei = "30.48.0.244"
 
 [fabric."26.1.2"]
 deps.minecraft = "26.1.2"
@@ -136,9 +146,11 @@ deps.fabric-loader = "0.19.2"
 deps.modmenu = "18.0.0-alpha.8"
 deps.geckolib = "5.5.3"
 deps.jade = "26.0.5"
+deps.jei = "29.54.0.123"
 
 [neoforge."26.1.2"]
 deps.minecraft = "26.1.2"
 deps.neoforge = "26.1.2.130"
 deps.geckolib = "5.5.3"
 deps.jade = "26.0.5"
+deps.jei = "29.54.0.123"
