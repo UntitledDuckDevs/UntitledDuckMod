@@ -162,10 +162,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .pattern(" G ")
                         .pattern(" C ")
                         .pattern(" S ")
-                        .define('G', ModItems.GOOSE_FOOT.get())
+                        .define('G', ModItems.GOOSE_FEATHER.get())
                         .define('C', Items.COPPER_INGOT)
                         .define('S', Items.STICK),
-                "has_goose_foot", ModItems.GOOSE_FOOT.get(), "crafting_shaped/goose_whistle", output, unlocker);
+                "has_goose_feather", ModItems.GOOSE_FEATHER.get(), "crafting_shaped/goose_whistle", output, unlocker);
         save(shapeless(items, RecipeCategory.FOOD, Items.PUMPKIN_PIE)
                         .requires(Items.PUMPKIN)
                         .requires(Items.SUGAR)

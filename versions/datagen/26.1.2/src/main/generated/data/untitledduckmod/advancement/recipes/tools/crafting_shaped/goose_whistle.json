@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_goose_foot": {
+    "has_goose_feather": {
       "conditions": {
         "items": [
           {
-            "items": "untitledduckmod:goose_foot"
+            "items": "untitledduckmod:goose_feather"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_goose_foot"
+      "has_goose_feather"
     ]
   ],
   "rewards": {
