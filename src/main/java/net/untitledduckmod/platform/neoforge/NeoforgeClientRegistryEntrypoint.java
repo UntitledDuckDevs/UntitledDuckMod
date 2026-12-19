@@ -1,6 +1,6 @@
 package net.untitledduckmod.platform.neoforge;
 
-//? if neoforge && >= 26.4 {
+//? if neoforge && >= 26.4.1 {
 
 /*import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;

@@ -24,6 +24,7 @@ platform {
 }
 
 val geckolibGroup = if (sc.current.parsed >= "26.1.2") "com.geckolib" else "software.bernie.geckolib"
+val geckolibMinecraft = if (sc.properties.contains("deps.geckolib-minecraft")) prop("deps.geckolib-minecraft") else prop("deps.minecraft")
 
 neoForge {
 	version = prop("deps.neoforge")
@@ -68,7 +69,7 @@ repositories {
 }
 
 dependencies {
-	implementation("$geckolibGroup:geckolib-neoforge-${prop("deps.minecraft")}:${prop("deps.geckolib")}")
+	implementation("$geckolibGroup:geckolib-neoforge-$geckolibMinecraft:${prop("deps.geckolib")}")
 	compileOnly("maven.modrinth:jade:${prop("deps.jade")}+neoforge")
 	runtimeOnly("maven.modrinth:jade:${prop("deps.jade")}+neoforge")
 	if (sc.current.parsed < "1.21.11") {

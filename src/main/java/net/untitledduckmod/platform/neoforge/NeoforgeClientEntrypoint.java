@@ -6,7 +6,7 @@ package net.untitledduckmod.platform.neoforge;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-//? if < 26.4 {
+//? if < 26.4.1 {
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 //?}
@@ -29,7 +29,7 @@ import net.untitledduckmod.common.helper.Ids;
 //?}
 public class NeoforgeClientEntrypoint {
 
-//? if < 26.4 {
+//? if < 26.4.1 {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntityTypes.getDuck(), DuckRenderer::new);

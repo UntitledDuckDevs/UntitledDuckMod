@@ -4,7 +4,7 @@ package net.untitledduckmod.platform.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.gui.screens.MenuScreens;
-//? if >= 26.4 {
+//? if >= 26.4.1 {
 /*import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.WritableRegistry;
 *///?}
@@ -30,7 +30,7 @@ import net.untitledduckmod.common.init.ModMenus;
 public class FabricClientEntrypoint implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         /*EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntityTypes.getDuck(), DuckRenderer::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntityTypes.getDuckEgg(), ThrownItemRenderer::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntityTypes.getGoose(), GooseRenderer::new);

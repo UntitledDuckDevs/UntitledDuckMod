@@ -120,7 +120,7 @@ public class SackClientTooltipComponent implements ClientTooltipComponent {
             if (scale > 0.0F && scale != 1.0F) {
                 living.boundingBoxWidth /= scale;
                 living.boundingBoxHeight /= scale;
-                //? if >= 26.4 {
+                //? if >= 26.4.1 {
                 /*living.eyeHeight /= scale;
                 *///?}
                 living.scale = 1.0F;

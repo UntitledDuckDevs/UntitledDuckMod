@@ -449,7 +449,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
             this.oFlap = this.flap;
             this.oFlapSpeed = this.flapSpeed;
             this.flapSpeed += (this.onGround() ? -1.0F : 4.0F) * 0.3F;
-            //? if >= 26.4 {
+            //? if >= 26.4.1 {
             this.flapSpeed = Math.max(0.0F, Math.min(1.0F, this.flapSpeed));
             //?} else {
             this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
@@ -625,7 +625,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     }
 
     @Override
-    //? if >= 26.4 {
+    //? if >= 26.4.1 {
     /*protected void jumpInLiquid(List<Holder<Fluid>> fluids) {
     *///?} else {
     protected void jumpInLiquid(TagKey<Fluid> fluid) {

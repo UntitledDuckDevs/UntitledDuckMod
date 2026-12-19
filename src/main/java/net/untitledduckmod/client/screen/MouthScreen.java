@@ -23,7 +23,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 //?}
 
-//? if >= 26.4 {
+//? if >= 26.4.1 {
 /*import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 *///?} elif >= 1.21.11 {
@@ -48,7 +48,7 @@ public class MouthScreen extends AbstractContainerScreen<MouthMenu> {
 
     //? if >= 26.1.2 {
     @Override
-    //? if >= 26.4 {
+    //? if >= 26.4.1 {
     /*public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
     *///?} else {
@@ -58,7 +58,7 @@ public class MouthScreen extends AbstractContainerScreen<MouthMenu> {
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         /*graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         graphics.blitSprite(GuiPipeline.TEXTURED, CHEST_SLOTS_TEXTURE, 90, 54, 0, 0, x + 7, y + 17, 18, 18);
 

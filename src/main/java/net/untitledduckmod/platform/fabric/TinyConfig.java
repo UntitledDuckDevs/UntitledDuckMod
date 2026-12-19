@@ -56,7 +56,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-//? if >= 26.4 {
+//? if >= 26.4.1 {
 /*import net.minecraft.client.gui.GuiPipeline;
 *///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
@@ -334,7 +334,7 @@ public abstract class TinyConfig {
                     if (!hasTranslation(name) && tabId.equals("default"))
                         name = translationPrefix + "title";
                     if (!tabs.containsKey(name)) {
-                        //? if >= 26.4 {
+                        //? if >= 26.4.1 {
                         /*Tab tab = new GridLayoutTab();
                         info.tab = tab; tabs.put(name, tab);
                         *///?} else {
@@ -344,7 +344,7 @@ public abstract class TinyConfig {
                     } else info.tab = tabs.get(name);
                 }
             });
-            //? if >= 26.4 {
+            //? if >= 26.4.1 {
             /*var tabNavBuilder = MenuTabBar.builder(tabManager, this.width);
             tabs.forEach((tabName, tab) -> tabNavBuilder.addTab(Component.translatable(tabName), tab));
             tabNavigation = tabNavBuilder.build();
@@ -442,7 +442,7 @@ public abstract class TinyConfig {
             this.list.clear(); fillList();
         }
         public void fillList() {
-            //? if >= 26.4 {
+            //? if >= 26.4.1 {
             /*String tabTitle = tabs.entrySet().stream().filter(e -> e.getValue() == prevTab).map(java.util.Map.Entry::getKey).findFirst().orElse("");
             instance.onTabInit(tabTitle.replace("%s.config.category.".formatted(modid), ""), list, this);
             *///?} else {
@@ -546,7 +546,7 @@ public abstract class TinyConfig {
             }
         }
         @Override
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         /*public void extractRenderState(GuiGraphicsExtractor context) {
             super.extractRenderState(context);
             this.list.extractRenderState(context);
@@ -569,7 +569,7 @@ public abstract class TinyConfig {
         @Override
         protected void extractListSeparators(GuiGraphicsExtractor context) {
             if (renderHeaderSeparator) super.extractListSeparators(context);
-            //? if >= 26.4 {
+            //? if >= 26.4.1 {
             /*else context.blit(GuiPipeline.TEXTURED, this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png"), this.getX(), this.getBottom(), 0, 0, this.getWidth(), 2, 32, 2);
             *///?} else {
             else context.blit(RenderPipelines.GUI_TEXTURED, this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR, this.getX(), this.getBottom(), 0, 0, this.getWidth(), 2, 32, 2);
@@ -601,7 +601,7 @@ public abstract class TinyConfig {
             }
         }
 
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         /*public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             buttons.forEach(b -> {
                 b.setY(this.getY());

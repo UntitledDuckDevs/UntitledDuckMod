@@ -64,7 +64,7 @@ public class MouthMenu extends AbstractContainerMenu implements ExtendedFactory<
 
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                //? if >= 26.4 {
+                //? if >= 26.4.1 {
                 /*this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
                 *///?} else {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
@@ -73,7 +73,7 @@ public class MouthMenu extends AbstractContainerMenu implements ExtendedFactory<
         }
 
         for (int col = 0; col < 9; ++col) {
-            //? if >= 26.4 {
+            //? if >= 26.4.1 {
             /*this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
             *///?} else {
             this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
@@ -83,7 +83,7 @@ public class MouthMenu extends AbstractContainerMenu implements ExtendedFactory<
 
     private static class MouthSlot extends Slot {
         MouthSlot(Container container, int slot, int x, int y) {
-            //? if >= 26.4 {
+            //? if >= 26.4.1 {
             /*super(container, slot, x, y, Slot.Section.INPUT);
             *///?} else {
             super(container, slot, x, y);

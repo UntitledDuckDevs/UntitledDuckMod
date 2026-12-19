@@ -45,6 +45,7 @@ platform {
 }
 
 val geckolibGroup = if (sc.current.parsed >= "26.1.2") "com.geckolib" else "software.bernie.geckolib"
+val geckolibMinecraft = if (sc.properties.contains("deps.geckolib-minecraft")) prop("deps.geckolib-minecraft") else prop("deps.minecraft")
 
 loom {
 	val devJvmArgs = propsList("mod", "dev_jvm_args") +
@@ -126,7 +127,7 @@ dependencies {
 	}
 	modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric-loader")}")
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
-	modImplementation("$geckolibGroup:geckolib-fabric-${prop("deps.minecraft")}:${prop("deps.geckolib")}")
+	modImplementation("$geckolibGroup:geckolib-fabric-$geckolibMinecraft:${prop("deps.geckolib")}")
 	modCompileOnly("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
 	modCompileOnly("maven.modrinth:jade:${prop("deps.jade")}+fabric")

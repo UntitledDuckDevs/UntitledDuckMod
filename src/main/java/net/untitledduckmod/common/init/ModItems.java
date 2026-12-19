@@ -65,7 +65,7 @@ public class ModItems {
     }
 
     private static Item.Properties eggProperties() {
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         /*return new Item.Properties().stacksTo(16).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.DEFAULT_PROJECTILE);
         *///?} else {
         return new Item.Properties().stacksTo(16);
@@ -98,7 +98,7 @@ public class ModItems {
     public Supplier<Item> registerSpawnEggItem(
             String name, Supplier<? extends EntityType<? extends Mob>> type
     ) {
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         /*return registerItem(name, SpawnEggItem::new, () -> new Item.Properties().component(net.minecraft.core.component.DataComponents.ENTITY_DATA, net.minecraft.world.item.component.TypedEntityData.of(type.get(), new net.minecraft.nbt.CompoundTag())));
         *///?} elif >= 1.21.11 {
         return registerItem(name, SpawnEggItem::new, () -> new Item.Properties().spawnEgg(type.get()));

@@ -4,7 +4,7 @@ package net.untitledduckmod.platform.neoforge;
 
 /*import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-//? if < 26.4 {
+//? if < 26.4.1 {
 import net.neoforged.neoforge.fluids.FluidType;
 //?}
 import net.untitledduckmod.common.entity.GooseEntity;
@@ -15,7 +15,7 @@ public class GooseEntityForge extends GooseEntity {
         super(entityType, world);
     }
 
-    //? if < 26.4 {
+    //? if < 26.4.1 {
     @Override
     public void jumpInFluid(FluidType type) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.04D, 0.0D));

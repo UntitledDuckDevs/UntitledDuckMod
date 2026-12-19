@@ -1,6 +1,6 @@
 package net.untitledduckmod.common;
 
-//? if >= 26.4 {
+//? if >= 26.4.1 {
 //?} elif >= 1.21.1 {
 import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
 //?} else {
@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 public class CommonSetup {
     public static void setupDispenserProjectile(Item item) {
         // Setup projectile spawning for dispensers
-        //? if >= 26.4 {
+        //? if >= 26.4.1 {
         //?} elif >= 1.21.1 {
         DispenserBlock.registerBehavior(item, new ProjectileDispenseBehavior(item));
         //?} else {
