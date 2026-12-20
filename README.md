@@ -27,6 +27,7 @@ Credits
 - Duckling Sounds by [basedMedia]: [Chirp1], [Chirp2]
 - 1.17 Port by [quiqueck], many thanks!
 - 1.21.6 Port by [Xebeth], many thanks!
+- 2.0.0 Artwork by [HaoZDAHA]
 
 License
 -------
@@ -45,3 +46,4 @@ The exception is the duckling sounds which are licensed under CC0.
 [Chirp2]: https://freesound.org/people/basedMedia/sounds/548096/
 [quiqueck]: https://github.com/quiqueck
 [Xebeth]: https://github.com/Xebeth
+[HaoZDAHA]: https://github.com/HaoZDAHA
