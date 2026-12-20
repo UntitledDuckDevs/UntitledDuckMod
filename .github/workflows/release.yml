@@ -154,8 +154,9 @@ jobs:
         run: ./gradlew publishMods --no-daemon --stacktrace --console=plain
 
       - name: Commit the changelog
+        env:
+          BRANCH: stonecutter
         run: |
-          BRANCH="${{ github.event.repository.default_branch }}"
           cp docs/CHANGELOG.md "$RUNNER_TEMP/CHANGELOG.md"
           git checkout -- docs/CHANGELOG.md
           git config user.name "github-actions[bot]"
