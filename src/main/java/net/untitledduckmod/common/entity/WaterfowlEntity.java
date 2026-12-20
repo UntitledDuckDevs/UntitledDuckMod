@@ -82,7 +82,7 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     //?}
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final float BABY_MIN_SCALE = 0.25f;
+    public static final float BABY_MIN_SCALE = 0.4f;
     public static final float BABY_MAX_SCALE = 0.7f;
     public static final String EGG_LAY_TIME_TAG = "EggLayTime";
     public static final String HELD_FOOD_TICK_TAG = "HeldFoodTick";
