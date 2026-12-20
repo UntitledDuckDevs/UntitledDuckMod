@@ -88,7 +88,7 @@ jobs:
       - name: Generate the release notes
         uses: orhun/git-cliff-action@v4
         with:
-          args: --latest --strip header --output CHANGELOG_LATEST.md
+          args: --latest --use-branch-tags --strip header --output CHANGELOG_LATEST.md
           version: 'v2.13.1'
 
       - name: Update the changelog
