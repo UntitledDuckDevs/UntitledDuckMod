@@ -643,9 +643,31 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
         return world.isUnobstructed(this);
     }
 
+    private boolean isFriendlyAttacker(Entity attacker) {
+        if (attacker == null || attacker == this) {
+            return false;
+        }
+		if (this.isTame() && attacker instanceof OwnableEntity ownable) {
+			//? if >= 1.21.11 {
+			EntityReference<LivingEntity> myOwner = this.getOwnerReference();
+			EntityReference<LivingEntity> otherOwner = ownable.getOwnerReference();
+			return myOwner != null && otherOwner != null
+					&& Objects.equals(myOwner.getUUID(), otherOwner.getUUID());
+			//?} else {
+            /*return this.getOwnerUUID() != null
+                    && Objects.equals(this.getOwnerUUID(), ownable.getOwnerUUID());
+            *///?}
+		}
+        return super.isAlliedTo(attacker);
+    }
+
     //? if >= 1.21.11 {
     @Override
     public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        Entity attacker = source.getEntity();
+        if (this.isFriendlyAttacker(attacker)) {
+            return false;
+        }
         if (this.isInvulnerableTo(world, source)) {
             return false;
         } else {
@@ -656,6 +678,10 @@ public abstract class WaterfowlEntity extends TamableAnimal implements GeoAnimat
     //?} else {
     /*@Override
     public boolean hurt(DamageSource source, float amount) {
+        Entity attacker = source.getEntity();
+        if (this.isFriendlyAttacker(attacker)) {
+            return false;
+        }
         if (this.isInvulnerableTo(source)) {
             return false;
         } else {
