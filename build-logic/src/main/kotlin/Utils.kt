@@ -33,6 +33,11 @@ fun Project.envTrue(variable: String): Boolean = env(variable)?.toDefaultLowerCa
 fun releaseTypeFromChannelTag(channelTag: String): ReleaseType =
 	ReleaseType.of(channelTag.substringAfter('-').substringBefore('.').ifEmpty { "stable" })
 
+fun Project.changelogText(): String =
+	file("docs/CHANGELOG_LATEST.md").takeIf { it.exists() }?.readText()
+		?: file("docs/CHANGELOG.md").takeIf { it.exists() }?.readText()
+		?: ""
+
 fun RepositoryHandler.strictMaven(
 	url: String, vararg groups: String, configure: MavenArtifactRepository.() -> Unit = {}
 ) = exclusiveContent {

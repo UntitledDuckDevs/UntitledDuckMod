@@ -76,7 +76,7 @@ fun Project.configureModPublishing(ctx: Context) {
 		additionalFiles.from(srcJarTask.flatMap(Jar::getArchiveFile))
 		type = releaseType
 		version = ctx.fullVersion
-		changelog.set(rootProject.file("docs/CHANGELOG.md").readText())
+		changelog.set(rootProject.changelogText())
 		modLoaders.add(ctx.loader.id)
 
 		val loaderName = when (ctx.loader) {
