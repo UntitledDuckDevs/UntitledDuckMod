@@ -25,6 +25,10 @@ platform {
 			slug("jade")
 			forgeLikeVersionRange.set("[${prop("deps.jade")},)")
 		}
+		optional("incubation") {
+			forgeLikeVersionRange.set("[4.0,)")
+			forgeOrdering.set("AFTER")
+		}
 	}
 }
 

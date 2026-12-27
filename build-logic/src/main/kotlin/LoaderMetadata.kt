@@ -56,6 +56,7 @@ data class ForgeDependency(
 	val modId: String,
 	val side: String,
 	val versionRange: String,
+	val ordering: String,
 	val mandatory: Boolean,
 	val type: String
 )

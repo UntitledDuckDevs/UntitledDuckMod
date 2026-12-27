@@ -20,6 +20,12 @@ platform {
 			slug("jade")
 			forgeLikeVersionRange.set("[${prop("deps.jade")},)")
 		}
+		if (sc.current.parsed < "1.21.11") {
+			optional("incubation") {
+				forgeLikeVersionRange.set("[5.0,)")
+				forgeOrdering.set("AFTER")
+			}
+		}
 	}
 }
 
